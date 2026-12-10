@@ -722,3 +722,112 @@ button:active {
         width: 100%;
     }
 }
+
+
+/* Acciones de administración del catálogo */
+.contenedor-tarjeta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.contenedor-tarjeta .tarjeta-contenido {
+    flex: 1;
+}
+
+.acciones-tarjeta,
+.acciones-contenido {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #e7edf5;
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+}
+
+.acciones-contenido {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+}
+
+.acciones-tarjeta form,
+.acciones-contenido form {
+    margin: 0;
+}
+
+.boton-peligro {
+    background: linear-gradient(120deg, #a82032, #d13d4f);
+}
+
+.imagenes-edicion {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 14px;
+    margin: 12px 0;
+}
+
+.imagen-edicion {
+    overflow: hidden;
+    margin: 0;
+    padding: 8px;
+    border: 1px solid #dce4ef;
+    border-radius: 10px;
+    background: #f9fbfe;
+    cursor: pointer;
+}
+
+.imagen-edicion img {
+    display: block;
+    width: 100%;
+    height: 125px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.imagen-edicion span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+    color: #9f2635;
+    font-size: 12px;
+}
+
+.imagen-edicion input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+.ayuda-formulario {
+    color: var(--gris);
+    font-size: 14px;
+}
+
+.mensaje-exito {
+    margin-bottom: 20px;
+    padding: 13px 15px;
+    color: #17633b;
+    background: #eaf8f0;
+    border: 1px solid #bde8ce;
+    border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+    .acciones-tarjeta,
+    .acciones-contenido {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acciones-tarjeta .boton,
+    .acciones-contenido .boton,
+    .acciones-tarjeta form,
+    .acciones-contenido form {
+        width: 100%;
+    }
+}
