@@ -903,3 +903,26 @@ body {
         padding: 18px;
     }
 }
+
+/* Cabecera del catálogo: superficie completamente opaca sobre la fotografía. */
+.catalogo-cabecera {
+    position: relative;
+    isolation: isolate;
+    background: #ffffff;
+    color: #263449;
+    border: 1px solid #dce5f1;
+    box-shadow: 0 10px 28px rgba(16, 39, 71, 0.18);
+}
+
+.catalogo-cabecera h1 {
+    color: #102747;
+}
+
+.catalogo-cabecera p {
+    color: #52647c;
+}
+
+.catalogo-cabecera .etiqueta {
+    background: #eaf1fc;
+    color: #205b9d;
+}
