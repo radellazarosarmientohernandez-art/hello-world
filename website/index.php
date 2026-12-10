@@ -308,12 +308,24 @@ if ($id !== null && $id !== false) {
 </head>
 <body style="background-image: url('uploads/fondo.jpg'); background-position: center center; background-repeat: no-repeat; background-size: cover; background-attachment: fixed;">
 <header class="header">
-    <h2><a class="marca" href="index.php">Mi sitio web</a></h2>
-    <div class="header-usuario">
-        Hola, <?= h($_SESSION["usuario"]) ?>
-        <span class="rol-usuario"><?= $esAdmin ? "Administrador" : "Invitado" ?></span>
-        <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
+    <div class="header-principal">
+        <h2><a class="marca" href="index.php">Mi sitio web</a></h2>
+        <div class="header-usuario">
+            Hola, <?= h($_SESSION["usuario"]) ?>
+            <span class="rol-usuario"><?= $esAdmin ? "Administrador" : "Invitado" ?></span>
+            <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
+        </div>
     </div>
+    <?php if (!isset($contenido) && !$mostrarFormulario && !$modoEdicion && ($id === null || $id === false)): ?>
+        <div class="catalogo-cabecera">
+            <div>
+                <span class="etiqueta">Biblioteca</span>
+                <h1>Explorar contenidos</h1>
+                <p>Consulta los contenidos publicados y sus galerías de imágenes.</p>
+            </div>
+            <?php if ($esAdmin): ?><a class="boton" href="index.php?crear=1">+ Crear contenido</a><?php endif; ?>
+        </div>
+    <?php endif; ?>
 </header>
 
 <main class="pagina">
@@ -427,11 +439,6 @@ if ($id !== null && $id !== false) {
         <section class="estado-vacio"><h1>Contenido no encontrado</h1><p>El contenido solicitado no existe o ya no está disponible.</p><a class="boton" href="index.php">Volver al catálogo</a></section>
 
     <?php else: ?>
-        <section class="catalogo-cabecera">
-            <div><span class="etiqueta">Biblioteca</span><h1>Explorar contenidos</h1><p>Consulta los contenidos publicados y sus galerías de imágenes.</p></div>
-            <?php if ($esAdmin): ?><a class="boton" href="index.php?crear=1">+ Crear contenido</a><?php endif; ?>
-        </section>
-
         <?php if (empty($contenidos)): ?>
             <section class="estado-vacio"><h2>Aún no hay contenidos publicados</h2><p>Cuando se publique contenido, aparecerá aquí.</p><?php if ($esAdmin): ?><a class="boton" href="index.php?crear=1">Crear el primer contenido</a><?php endif; ?></section>
         <?php else: ?>
