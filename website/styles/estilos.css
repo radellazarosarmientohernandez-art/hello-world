@@ -988,3 +988,102 @@ body {
         width: 100%;
     }
 }
+
+
+/* Tratamiento visual de alto contraste para todo el encabezado. */
+.header {
+    padding: 22px 6% 24px;
+    color: #ffffff;
+    background: linear-gradient(120deg, #071b2d 0%, #123b55 58%, #174d68 100%);
+    border-bottom: 4px solid #63b6a2;
+    box-shadow: 0 8px 26px rgba(4, 20, 34, 0.30);
+}
+
+.header-principal {
+    min-height: 48px;
+}
+
+.header .marca,
+.header .header-usuario {
+    color: #ffffff;
+}
+
+.header .marca {
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.header-usuario {
+    font-weight: 600;
+}
+
+.header .rol-usuario {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+}
+
+.header .logout {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.header .logout:hover {
+    color: #09283d;
+    background: #ffffff;
+    border-color: #ffffff;
+}
+
+/* El bloque de presentación del catálogo usa una superficie clara opaca:
+   evita que el paisaje azul y verde afecte la lectura de los textos. */
+.header .catalogo-cabecera {
+    margin-top: 22px;
+    padding: 20px 24px;
+    color: #203247;
+    background: #f8fbff;
+    border: 1px solid #d7e4f0;
+    border-left: 5px solid #2c8b83;
+    border-radius: 13px;
+    box-shadow: 0 8px 22px rgba(0, 13, 28, 0.22);
+}
+
+.header .catalogo-cabecera h1 {
+    color: #102b46;
+    text-shadow: none;
+}
+
+.header .catalogo-cabecera p {
+    color: #40566d;
+}
+
+.header .catalogo-cabecera .etiqueta {
+    color: #145b58;
+    background: #dff3ed;
+    border: 1px solid #c3e8dc;
+}
+
+.header .catalogo-cabecera .boton {
+    color: #ffffff;
+    background: linear-gradient(120deg, #145b70, #247e91);
+    border: 1px solid #145b70;
+    box-shadow: 0 4px 12px rgba(20, 91, 112, 0.20);
+}
+
+.header .catalogo-cabecera .boton:hover {
+    background: linear-gradient(120deg, #0d4659, #1c687a);
+}
+
+@media (max-width: 600px) {
+    .header {
+        padding: 20px 5% 22px;
+    }
+
+    .header .catalogo-cabecera {
+        padding: 18px;
+        text-align: left;
+    }
+
+    .header .catalogo-cabecera > .boton {
+        width: 100%;
+    }
+}
