@@ -1265,3 +1265,105 @@ body {
         width: 100%;
     }
 }
+
+
+/* Cabecera simplificada: presentación del catálogo como hijos directos del header. */
+.header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto;
+    align-items: center;
+    column-gap: 28px;
+    row-gap: 5px;
+    padding: 20px max(4%, calc((100% - 1180px) / 2)) 24px;
+}
+
+.header-principal {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0 auto 14px;
+}
+
+.header > .etiqueta {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    margin: 0 0 3px;
+    color: #d8fff4;
+    background: rgba(99, 182, 162, 0.18);
+    border: 1px solid rgba(157, 226, 207, 0.45);
+}
+
+.header > .catalogo-titulo {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(25px, 3vw, 33px);
+    line-height: 1.2;
+    letter-spacing: -0.4px;
+}
+
+.header > .catalogo-descripcion {
+    grid-column: 1;
+    grid-row: 4;
+    margin: 3px 0 0;
+    color: #e3edf5;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.header > .catalogo-crear {
+    grid-column: 2;
+    grid-row: 2 / 5;
+    justify-self: end;
+    align-self: center;
+    min-height: 44px;
+    padding: 12px 20px;
+    color: #ffffff;
+    background: linear-gradient(120deg, #14566b, #218477);
+    border: 1px solid #72b7b0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.header > .catalogo-crear:hover {
+    background: linear-gradient(120deg, #0d4357, #176d63);
+}
+
+@media (max-width: 700px) {
+    .header {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        row-gap: 8px;
+        padding: 18px 5% 22px;
+    }
+
+    .header-principal,
+    .header > .etiqueta,
+    .header > .catalogo-titulo,
+    .header > .catalogo-descripcion,
+    .header > .catalogo-crear {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .header-principal {
+        margin-bottom: 12px;
+    }
+
+    .header > .etiqueta {
+        justify-self: center;
+    }
+
+    .header > .catalogo-titulo,
+    .header > .catalogo-descripcion {
+        text-align: center;
+    }
+
+    .header > .catalogo-crear {
+        justify-self: stretch;
+        width: 100%;
+        margin-top: 8px;
+    }
+}
