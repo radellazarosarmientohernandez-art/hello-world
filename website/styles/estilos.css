@@ -844,7 +844,7 @@ body {
     background-color: var(--fondo);
     background-image:
         linear-gradient(rgba(243, 246, 251, 0.68), rgba(243, 246, 251, 0.68)),
-        var(--imagen-fondo);
+        url("../uploads/fondo.jpg");
     background-position: center center;
     background-repeat: no-repeat;
     background-size: cover;
