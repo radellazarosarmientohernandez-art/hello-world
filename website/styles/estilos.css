@@ -1087,3 +1087,181 @@ body {
         width: 100%;
     }
 }
+
+
+/* Rediseño final del encabezado: dos niveles claros y contraste real. */
+.header {
+    display: block;
+    width: 100%;
+    padding: 20px 4% 22px;
+    color: #f8fbff;
+    background: linear-gradient(125deg, #091d30 0%, #123b55 62%, #174b60 100%);
+    border-bottom: 4px solid #39a99b;
+    box-shadow: 0 8px 28px rgba(3, 18, 31, 0.32);
+}
+
+.header-principal {
+    width: min(1180px, 100%);
+    min-height: 48px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+}
+
+.header .header-principal h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 25px;
+    line-height: 1.2;
+}
+
+.header .marca {
+    color: #ffffff;
+    text-decoration: none;
+    text-shadow: none;
+}
+
+.header .header-usuario {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #f8fbff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.header .rol-usuario {
+    padding: 6px 11px;
+    color: #ffffff;
+    background: #24536b;
+    border: 1px solid #6d91a4;
+    border-radius: 20px;
+}
+
+.header .logout {
+    margin: 0;
+    padding: 9px 15px;
+    color: #ffffff;
+    background: #173f56;
+    border: 1px solid #8ba9b8;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.header .logout:hover {
+    color: #102d42;
+    background: #ffffff;
+    border-color: #ffffff;
+}
+
+/* Presentación del catálogo en una franja clara, separada del paisaje. */
+.header .catalogo-cabecera {
+    width: min(1180px, 100%);
+    margin: 20px auto 0;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    color: #203247;
+    background: #f8fbff;
+    border: 1px solid #d7e4f0;
+    border-left: 5px solid #26988d;
+    border-radius: 12px;
+    box-shadow: 0 8px 22px rgba(0, 13, 28, 0.22);
+}
+
+.header .catalogo-cabecera > div {
+    min-width: 0;
+}
+
+.header .catalogo-cabecera .etiqueta {
+    display: inline-block;
+    margin: 0 0 4px;
+    padding: 5px 11px;
+    color: #155c56;
+    background: #dff3ed;
+    border: 1px solid #c3e8dc;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.header .catalogo-cabecera h1 {
+    margin: 4px 0 5px;
+    color: #102b46;
+    font-size: clamp(25px, 3vw, 33px);
+    line-height: 1.18;
+    letter-spacing: -0.4px;
+}
+
+.header .catalogo-cabecera p {
+    margin: 0;
+    color: #465b70;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.header .catalogo-cabecera > .boton {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 12px 20px;
+    color: #ffffff;
+    background: linear-gradient(120deg, #14566b, #218477);
+    border: 1px solid #14566b;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(20, 91, 112, 0.18);
+}
+
+.header .catalogo-cabecera > .boton:hover {
+    background: linear-gradient(120deg, #0d4357, #176d63);
+}
+
+/* Las tarjetas quedan opacas para que el paisaje no interfiera con su lectura. */
+.tarjeta-contenido,
+.estado-vacio,
+.detalle-contenido,
+.panel-formulario {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 12px 30px rgba(5, 25, 43, 0.18);
+}
+
+.acciones-tarjeta {
+    background: #ffffff;
+    border-color: #e0e8f0;
+    box-shadow: 0 8px 18px rgba(5, 25, 43, 0.12);
+}
+
+@media (max-width: 700px) {
+    .header {
+        padding: 18px 4% 20px;
+    }
+
+    .header-principal {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .header .header-usuario {
+        justify-content: center;
+    }
+
+    .header .catalogo-cabecera {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding: 18px;
+        text-align: left;
+    }
+
+    .header .catalogo-cabecera > .boton {
+        width: 100%;
+    }
+}
