@@ -8,6 +8,19 @@ if (!isset($_SESSION['usuario'])) {
 
 require_once "conexion.php";
 
+// Usa como fondo la primera imagen del contenido con ID 1.
+$fondoCatalogo = null;
+try {
+    $consultaFondo = $conexion->query(
+        "SELECT imagen FROM contenido_imagenes
+         WHERE contenido_id = 1
+         ORDER BY id ASC LIMIT 1"
+    );
+    $fondoCatalogo = $consultaFondo->fetchColumn() ?: null;
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+}
+
 function h($valor) {
     return htmlspecialchars((string)$valor, ENT_QUOTES, "UTF-8");
 }
@@ -306,7 +319,7 @@ if ($id !== null && $id !== false) {
 <title><?= isset($contenido) ? h($contenido["titulo"]) : "Catálogo de contenidos" ?> - Mi sitio web</title>
 <link rel="stylesheet" href="styles/estilos.css">
 </head>
-<body>
+<body<?= $fondoCatalogo ? ' style="--imagen-fondo: url(\'uploads/' . rawurlencode(basename($fondoCatalogo)) . '\')"' : '' ?>>
 <header class="header">
     <h2><a class="marca" href="index.php">Mi sitio web</a></h2>
     <div class="header-usuario">
