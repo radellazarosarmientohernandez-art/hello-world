@@ -8,49 +8,18 @@ if (!isset($_SESSION['usuario'])) {
 
 require_once "conexion.php";
 
-// Conserva una copia independiente de la primera imagen que tiene el contenido 1.
-$fondoPaginaUrl = null;
-try {
-    $copiasFondo = glob(__DIR__ . "/uploads/fondo-pagina.*");
-    if ($copiasFondo) {
-        // Si ya existe, no se reemplaza aunque cambien las imágenes del contenido 1.
-        $fondoPaginaUrl = "uploads/" . basename($copiasFondo[0]);
-    } else {
-        $consultaFondo = $conexion->query(
-            "SELECT imagen FROM contenido_imagenes
-             WHERE contenido_id = 1
-             ORDER BY id ASC LIMIT 1"
-        );
-        $imagenOriginal = $consultaFondo->fetchColumn();
+// Usa una copia independiente del archivo fijo uploads/imagen.jpg.
+$rutaImagenFondo = __DIR__ . "/uploads/imagen.jpg";
+$rutaCopiaFondo = __DIR__ . "/uploads/fondo-pagina.jpg";
 
-        if ($imagenOriginal) {
-            $rutaOriginal = __DIR__ . "/uploads/" . basename($imagenOriginal);
-            if (is_file($rutaOriginal)) {
-                $finfoFondo = finfo_open(FILEINFO_MIME_TYPE);
-                $mimeFondo = finfo_file($finfoFondo, $rutaOriginal);
-                finfo_close($finfoFondo);
-
-                $extensionesFondo = [
-                    "image/jpeg" => "jpg",
-                    "image/png" => "png",
-                    "image/gif" => "gif",
-                    "image/webp" => "webp"
-                ];
-
-                if (isset($extensionesFondo[$mimeFondo])) {
-                    $nombreFondo = "fondo-pagina." . $extensionesFondo[$mimeFondo];
-                    $rutaCopia = __DIR__ . "/uploads/" . $nombreFondo;
-
-                    if (copy($rutaOriginal, $rutaCopia)) {
-                        $fondoPaginaUrl = "uploads/" . $nombreFondo;
-                    }
-                }
-            }
-        }
+// Crear la copia únicamente si todavía no existe.
+if (!is_file($rutaCopiaFondo) && is_file($rutaImagenFondo)) {
+    if (!copy($rutaImagenFondo, $rutaCopiaFondo)) {
+        error_log("No se pudo copiar uploads/imagen.jpg a uploads/fondo-pagina.jpg");
     }
-} catch (Throwable $e) {
-    error_log($e->getMessage());
 }
+
+$fondoPaginaUrl = is_file($rutaCopiaFondo) ? "uploads/fondo-pagina.jpg" : null;
 
 function h($valor) {
     return htmlspecialchars((string)$valor, ENT_QUOTES, "UTF-8");
