@@ -304,7 +304,7 @@ if ($id !== null && $id !== false) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= isset($contenido) ? h($contenido["titulo"]) : "Catálogo de contenidos" ?> - Mi sitio web</title>
-<link rel="stylesheet" href="styles/estilos.css">
+<link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . '/styles/estilos.css') ?>">
 </head>
 <body style="background-image: url('uploads/fondo.jpg'); background-position: center center; background-repeat: no-repeat; background-size: cover; background-attachment: fixed;">
 <header class="header">
