@@ -155,7 +155,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
         }
 
-        $idsValidos = array_column($actuales, 'id');
+        $idsValidos = array_map('intval', array_column($actuales, 'id'));
         foreach ($quitarIds as $quitarId) {
             if (!in_array($quitarId, $idsValidos, true)) {
                 $error = "La selección de imágenes no es válida.";
@@ -164,6 +164,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         $restantes = count($actuales) - count($quitarIds);
+        if ($error === "" && count($archivosValidos) > 15) {
+            $error = "Puedes seleccionar como máximo 15 imágenes nuevas.";
+        }
         if ($error === "" && ($restantes + count($archivosValidos) > 15)) {
             $error = "Un contenido puede tener como máximo 15 imágenes.";
         }
