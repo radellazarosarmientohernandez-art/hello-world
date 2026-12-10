@@ -1,4 +1,4 @@
-﻿
+
 /* =================================
    CONFIGURACIÓN GENERAL
 ================================= */
@@ -925,4 +925,66 @@ body {
 .catalogo-cabecera .etiqueta {
     background: #eaf1fc;
     color: #205b9d;
+}
+
+
+/* Distribución del encabezado y presentación del catálogo dentro del header. */
+.header {
+    display: block;
+}
+
+.header-principal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header .catalogo-cabecera {
+    margin: 18px 0 0;
+    padding: 18px 0 0;
+    color: #ffffff;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.header .catalogo-cabecera h1 {
+    margin: 5px 0;
+    color: #ffffff;
+}
+
+.header .catalogo-cabecera p {
+    color: #e6efff;
+}
+
+.header .catalogo-cabecera .etiqueta {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.header .catalogo-cabecera .boton {
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .header-principal {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .header .catalogo-cabecera {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .header .catalogo-cabecera > .boton {
+        width: 100%;
+    }
 }
