@@ -8,15 +8,46 @@ if (!isset($_SESSION['usuario'])) {
 
 require_once "conexion.php";
 
-// Usa como fondo la primera imagen del contenido con ID 1.
-$fondoCatalogo = null;
+// Conserva una copia independiente de la primera imagen que tiene el contenido 1.
+$fondoPaginaUrl = null;
 try {
-    $consultaFondo = $conexion->query(
-        "SELECT imagen FROM contenido_imagenes
-         WHERE contenido_id = 1
-         ORDER BY id ASC LIMIT 1"
-    );
-    $fondoCatalogo = $consultaFondo->fetchColumn() ?: null;
+    $copiasFondo = glob(__DIR__ . "/uploads/fondo-pagina.*");
+    if ($copiasFondo) {
+        // Si ya existe, no se reemplaza aunque cambien las imágenes del contenido 1.
+        $fondoPaginaUrl = "uploads/" . basename($copiasFondo[0]);
+    } else {
+        $consultaFondo = $conexion->query(
+            "SELECT imagen FROM contenido_imagenes
+             WHERE contenido_id = 1
+             ORDER BY id ASC LIMIT 1"
+        );
+        $imagenOriginal = $consultaFondo->fetchColumn();
+
+        if ($imagenOriginal) {
+            $rutaOriginal = __DIR__ . "/uploads/" . basename($imagenOriginal);
+            if (is_file($rutaOriginal)) {
+                $finfoFondo = finfo_open(FILEINFO_MIME_TYPE);
+                $mimeFondo = finfo_file($finfoFondo, $rutaOriginal);
+                finfo_close($finfoFondo);
+
+                $extensionesFondo = [
+                    "image/jpeg" => "jpg",
+                    "image/png" => "png",
+                    "image/gif" => "gif",
+                    "image/webp" => "webp"
+                ];
+
+                if (isset($extensionesFondo[$mimeFondo])) {
+                    $nombreFondo = "fondo-pagina." . $extensionesFondo[$mimeFondo];
+                    $rutaCopia = __DIR__ . "/uploads/" . $nombreFondo;
+
+                    if (copy($rutaOriginal, $rutaCopia)) {
+                        $fondoPaginaUrl = "uploads/" . $nombreFondo;
+                    }
+                }
+            }
+        }
+    }
 } catch (Throwable $e) {
     error_log($e->getMessage());
 }
@@ -319,7 +350,7 @@ if ($id !== null && $id !== false) {
 <title><?= isset($contenido) ? h($contenido["titulo"]) : "Catálogo de contenidos" ?> - Mi sitio web</title>
 <link rel="stylesheet" href="styles/estilos.css">
 </head>
-<body<?= $fondoCatalogo ? ' style="--imagen-fondo: url(\'uploads/' . rawurlencode(basename($fondoCatalogo)) . '\')"' : '' ?>>
+<body<?= $fondoPaginaUrl ? ' style="--imagen-fondo: url(\'' . h($fondoPaginaUrl) . '\')"' : '' ?>>
 <header class="header">
     <h2><a class="marca" href="index.php">Mi sitio web</a></h2>
     <div class="header-usuario">
