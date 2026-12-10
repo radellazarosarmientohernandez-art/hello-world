@@ -306,7 +306,7 @@ if ($id !== null && $id !== false) {
 <title><?= isset($contenido) ? h($contenido["titulo"]) : "Catálogo de contenidos" ?> - Mi sitio web</title>
 <link rel="stylesheet" href="styles/estilos.css">
 </head>
-<body>
+<body style="background-image: url('uploads/fondo.jpg'); background-position: center center; background-repeat: no-repeat; background-size: cover; background-attachment: fixed;">
 <header class="header">
     <h2><a class="marca" href="index.php">Mi sitio web</a></h2>
     <div class="header-usuario">
