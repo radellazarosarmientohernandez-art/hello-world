@@ -317,14 +317,10 @@ if ($id !== null && $id !== false) {
         </div>
     </div>
     <?php if (!isset($contenido) && !$mostrarFormulario && !$modoEdicion && ($id === null || $id === false)): ?>
-        <div class="catalogo-cabecera">
-            <div>
-                <span class="etiqueta">Biblioteca</span>
-                <h1>Explorar contenidos</h1>
-                <p>Consulta los contenidos publicados y sus galerías de imágenes.</p>
-            </div>
-            <?php if ($esAdmin): ?><a class="boton" href="index.php?crear=1">+ Crear contenido</a><?php endif; ?>
-        </div>
+        <span class="etiqueta">Biblioteca</span>
+        <h1 class="catalogo-titulo">Explorar contenidos</h1>
+        <p class="catalogo-descripcion">Consulta los contenidos publicados y sus galerías de imágenes.</p>
+        <?php if ($esAdmin): ?><a class="boton catalogo-crear" href="index.php?crear=1">+ Crear contenido</a><?php endif; ?>
     <?php endif; ?>
 </header>
 
