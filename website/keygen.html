@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Generador de Contraseñas</title>
+  <style>
+    @font-face {
+      font-family: 'Playfair Display';
+      src: url('fonts/Playfair Display.woff2') format('woff2');
+    }
+
+    @font-face {
+      font-family: 'Raleway';
+      src: url('fonts/Raleway.woff2') format('woff2');
+    }
+
+    body {
+      font-family: 'Playfair Display', serif;
+      background-color: #1c1c1c;
+      color: #f5e6c8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background-image: radial-gradient(circle at top left, #3e2723, transparent),
+                        radial-gradient(circle at bottom right, #ff6f00, transparent);
+    }
+
+    h2 {
+      font-size: 32px;
+      margin-bottom: 20px;
+      color: #ffcc80;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    button {
+      padding: 12px 28px;
+      font-size: 18px;
+      background-color: #ff8f00;
+      color: #1c1c1c;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-family: 'Raleway', sans-serif;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #ffa000;
+    }
+
+    #password {
+      margin-top: 30px;
+      font-size: 24px;
+      background-color: #2e2e2e;
+      padding: 15px 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(255, 140, 0, 0.4);
+      font-family: 'Raleway', sans-serif;
+    }
+
+    #mensaje {
+      margin-top: 15px;
+      font-size: 16px;
+      color: #ffcc80;
+      font-weight: bold;
+      visibility: hidden;
+      font-family: 'Raleway', sans-serif;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>🌙 Generador de Contraseñas Seguras</h2>
+  <button onclick="generar()">Generar Contraseña</button>
+  <div id="password">********</div>
+  <div id="mensaje">Contraseña copiada al portapapeles</div>
+
+  <script>
+    function generar() {
+      const letrasMayus = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const letrasMinus = 'abcdefghijklmnopqrstuvwxyz';
+      const numeros = '0123456789';
+      const simbolos = '/*.';
+
+      let password = letrasMayus[Math.floor(Math.random() * letrasMayus.length)];
+
+      const cuerpo = [];
+      for (let i = 0; i < 3; i++) {
+        const pool = letrasMayus + letrasMinus + numeros;
+        cuerpo.push(pool[Math.floor(Math.random() * pool.length)]);
+      }
+
+      const simboloCantidad = Math.floor(Math.random() * 2) + 1;
+      const simbolosUsados = [];
+
+      for (let i = 0; i < simboloCantidad; i++) {
+        simbolosUsados.push(simbolos[Math.floor(Math.random() * simbolos.length)]);
+      }
+
+      while (simbolosUsados.length < 4) {
+        const pool = letrasMayus + letrasMinus + numeros;
+        simbolosUsados.push(pool[Math.floor(Math.random() * pool.length)]);
+      }
+
+      simbolosUsados.sort(() => Math.random() - 0.5);
+
+      password += cuerpo.join('') + simbolosUsados.join('');
+
+      document.getElementById('password').textContent = password;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = password;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      document.getElementById('mensaje').style.visibility = 'visible';
+    }
+  </script>
+
+</body>
+</html>

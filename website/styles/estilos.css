@@ -1,0 +1,373 @@
+﻿
+/* =================================
+   CONFIGURACIÓN GENERAL
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --azul: #173b70;
+    --azul-claro: #2864ad;
+    --azul-oscuro: #102747;
+    --fondo: #f3f6fb;
+    --texto: #263449;
+    --gris: #718096;
+    --blanco: #ffffff;
+    --sombra: 0 12px 35px rgba(20, 45, 80, 0.09);
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+}
+
+/* =================================
+   ENCABEZADO
+================================= */
+
+.header {
+    background: linear-gradient(
+        120deg,
+        var(--azul-oscuro),
+        var(--azul-claro)
+    );
+
+    color: white;
+    min-height: 85px;
+    padding: 18px 6%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+}
+
+.header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.header div {
+    font-size: 14px;
+    color: #e6efff;
+}
+
+/* =================================
+   BOTÓN CERRAR SESIÓN
+================================= */
+
+.logout {
+    display: inline-block;
+    margin-left: 18px;
+    padding: 10px 17px;
+
+    color: white;
+    text-decoration: none;
+
+    border: 1px solid rgba(255,255,255,0.45);
+    border-radius: 7px;
+
+    transition: all 0.25s ease;
+}
+
+.logout:hover {
+    background: white;
+    color: var(--azul);
+}
+
+/* =================================
+   CONTENIDO PRINCIPAL
+================================= */
+
+.contenido {
+    max-width: 1000px;
+    width: 92%;
+
+    margin: 45px auto;
+    padding: 30px;
+
+    background: var(--blanco);
+    border-radius: 16px;
+
+    box-shadow: var(--sombra);
+}
+
+/* =================================
+   IMAGEN PRINCIPAL
+================================= */
+
+.imagen-principal {
+    display: block;
+
+    width: 100%;
+    max-height: 520px;
+
+    object-fit: cover;
+
+    border-radius: 12px;
+
+    box-shadow: 0 5px 18px rgba(0,0,0,0.10);
+}
+
+/* =================================
+   DESCRIPCIÓN
+================================= */
+
+.descripcion {
+    padding: 30px 10px;
+
+    font-size: 17px;
+    line-height: 1.9;
+
+    color: #46566d;
+}
+
+/* =================================
+   ADMINISTRACIÓN
+================================= */
+
+.administracion {
+    margin-top: 25px;
+    padding: 25px;
+
+    background: linear-gradient(
+        135deg,
+        #edf4ff,
+        #f5f8ff
+    );
+
+    border-left: 5px solid var(--azul-claro);
+    border-radius: 10px;
+}
+
+.administracion h2 {
+    margin-top: 0;
+    color: var(--azul);
+    font-size: 21px;
+}
+
+.administracion p {
+    color: var(--gris);
+    line-height: 1.7;
+}
+
+/* =================================
+   PANTALLA DE LOGIN
+================================= */
+
+.login-body {
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background:
+        radial-gradient(
+            circle at top left,
+            #dceaff,
+            transparent 45%
+        ),
+        linear-gradient(
+            135deg,
+            #edf2fa,
+            #dce6f5
+        );
+}
+
+.login-container {
+    background: white;
+
+    width: 100%;
+    max-width: 420px;
+
+    padding: 42px 38px;
+
+    border-radius: 18px;
+
+    box-shadow: 0 18px 50px rgba(25, 55, 95, 0.13);
+}
+
+.login-container h1 {
+    text-align: center;
+
+    color: var(--azul);
+
+    font-size: 29px;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.login-container p {
+    text-align: center;
+
+    color: var(--gris);
+    font-size: 14px;
+
+    margin-bottom: 30px;
+}
+
+/* =================================
+   FORMULARIO
+================================= */
+
+label {
+    display: block;
+
+    margin-top: 20px;
+    margin-bottom: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #34445c;
+}
+
+input {
+    width: 100%;
+
+    padding: 14px;
+
+    border: 1px solid #d5deea;
+    border-radius: 8px;
+
+    background: #f9fbfe;
+
+    font-size: 15px;
+
+    transition: all 0.25s ease;
+}
+
+input:focus {
+    outline: none;
+
+    border-color: var(--azul-claro);
+
+    background: white;
+
+    box-shadow: 0 0 0 3px rgba(40,100,173,0.12);
+}
+
+/* =================================
+   BOTONES
+================================= */
+
+button {
+    width: 100%;
+
+    padding: 14px;
+
+    margin-top: 28px;
+
+    background: linear-gradient(
+        120deg,
+        var(--azul),
+        var(--azul-claro)
+    );
+
+    color: white;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: all 0.25s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 7px 18px rgba(36,87,167,0.25);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* =================================
+   MENSAJES DE ERROR
+================================= */
+
+.error {
+    background: #fff0f0;
+
+    color: #b42332;
+
+    padding: 13px;
+
+    border: 1px solid #ffd0d0;
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    margin-bottom: 20px;
+}
+
+/* =================================
+   ADAPTACIÓN A MÓVILES
+================================= */
+
+@media (max-width: 600px) {
+
+    .header {
+        flex-direction: column;
+        text-align: center;
+
+        padding: 22px 15px;
+    }
+
+    .header h2 {
+        font-size: 21px;
+    }
+
+    .header div {
+        line-height: 2;
+    }
+
+    .logout {
+        margin-left: 8px;
+        padding: 8px 12px;
+    }
+
+    .contenido {
+        width: 94%;
+        margin: 20px auto;
+        padding: 17px;
+    }
+
+    .imagen-principal {
+        max-height: 300px;
+    }
+
+    .descripcion {
+        padding: 22px 5px;
+        font-size: 16px;
+    }
+
+    .administracion {
+        padding: 18px;
+    }
+
+    .login-container {
+        padding: 32px 23px;
+    }
+
+    .login-container h1 {
+        font-size: 25px;
+    }
+}
