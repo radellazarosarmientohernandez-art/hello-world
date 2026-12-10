@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS contenido_imagenes (
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- La columna antigua deja de ser obligatoria porque las imágenes ahora se guardan aparte.
+ALTER TABLE contenido MODIFY COLUMN imagen VARCHAR(255) NULL;
+
 -- Traslada la imagen que ya tiene cada contenido a la nueva tabla.
 INSERT INTO contenido_imagenes (contenido_id, imagen)
 SELECT c.id, c.imagen
