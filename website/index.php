@@ -8,19 +8,6 @@ if (!isset($_SESSION['usuario'])) {
 
 require_once "conexion.php";
 
-// Usa una copia independiente del archivo fijo uploads/imagen.jpg.
-$rutaImagenFondo = __DIR__ . "/uploads/imagen.jpg";
-$rutaCopiaFondo = __DIR__ . "/uploads/fondo-pagina.jpg";
-
-// Crear la copia únicamente si todavía no existe.
-if (!is_file($rutaCopiaFondo) && is_file($rutaImagenFondo)) {
-    if (!copy($rutaImagenFondo, $rutaCopiaFondo)) {
-        error_log("No se pudo copiar uploads/imagen.jpg a uploads/fondo-pagina.jpg");
-    }
-}
-
-$fondoPaginaUrl = is_file($rutaCopiaFondo) ? "uploads/fondo-pagina.jpg" : null;
-
 function h($valor) {
     return htmlspecialchars((string)$valor, ENT_QUOTES, "UTF-8");
 }
@@ -319,7 +306,7 @@ if ($id !== null && $id !== false) {
 <title><?= isset($contenido) ? h($contenido["titulo"]) : "Catálogo de contenidos" ?> - Mi sitio web</title>
 <link rel="stylesheet" href="styles/estilos.css">
 </head>
-<body<?= $fondoPaginaUrl ? ' style="--imagen-fondo: url(\'' . h($fondoPaginaUrl) . '\')"' : '' ?>>
+<body>
 <header class="header">
     <h2><a class="marca" href="index.php">Mi sitio web</a></h2>
     <div class="header-usuario">
