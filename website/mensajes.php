@@ -19,6 +19,14 @@ if($_SERVER["REQUEST_METHOD"]==="POST"){
   if($mensajeId){$q=$conexion->prepare("UPDATE mensajes_visitantes SET leido=1 WHERE id=? AND vendedor_id=?");$q->execute([$mensajeId,$yo]);}
   header("Location: mensajes.php?tab=notificaciones");exit;
  }
+ if(($_POST["accion"]??"")==="cancelar_interes"){
+  $interesId=filter_var($_POST["interes_id"]??null,FILTER_VALIDATE_INT);
+  if($interesId){
+   $q=$conexion->prepare("DELETE FROM intereses WHERE id=? AND usuario_id=?");
+   $q->execute([$interesId,$yo]);
+  }
+  header("Location: mensajes.php?tab=mis_intereses");exit;
+ }
  if(($_POST["accion"]??"")==="eliminar_conversacion"){
   $otroId=filter_var($_POST["otro_usuario_id"]??null,FILTER_VALIDATE_INT);
   if($otroId&&$otroId!==$yo){
@@ -47,13 +55,16 @@ $contactos->execute([$yo,$yo,$yo,$yo]);$usuarios=$contactos->fetchAll(PDO::FETCH
 $usuariosConChat=[];$usuariosSinChat=[];
 foreach($usuarios as $u){if((int)$u["total_mensajes"]>0)$usuariosConChat[]=$u;else $usuariosSinChat[]=$u;}
 $qNoLeidos=$conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id=? AND leido=0");$qNoLeidos->execute([$yo]);$mensajesNoLeidos=(int)$qNoLeidos->fetchColumn();
-$tab=($_GET["tab"]??"")==="notificaciones"?"notificaciones":"conversaciones";
-$mensajesVisitantes=[];$intereses=[];
+$tab=$_GET["tab"]??"conversaciones";
+if(!in_array($tab,["conversaciones","notificaciones","mis_intereses"],true))$tab="conversaciones";
+$mensajesVisitantes=[];$intereses=[];$misIntereses=[];
 try{
  $q=$conexion->prepare("SELECT mv.*,c.titulo FROM mensajes_visitantes mv JOIN contenido c ON c.id=mv.producto_id WHERE mv.vendedor_id=? ORDER BY mv.fecha_envio DESC");
  $q->execute([$yo]);$mensajesVisitantes=$q->fetchAll(PDO::FETCH_ASSOC);
  $q=$conexion->prepare("SELECT i.id,i.fecha,u.usuario,c.titulo,c.id AS producto_id FROM intereses i JOIN usuarios u ON u.id=i.usuario_id JOIN contenido c ON c.id=i.producto_id WHERE i.vendedor_id=? ORDER BY i.fecha DESC");
  $q->execute([$yo]);$intereses=$q->fetchAll(PDO::FETCH_ASSOC);
+ $q=$conexion->prepare("SELECT i.id,i.fecha,c.id AS producto_id,c.titulo,c.precio,(SELECT ci.imagen FROM contenido_imagenes ci WHERE ci.contenido_id=c.id ORDER BY ci.id LIMIT 1) AS portada,u.usuario AS vendedor FROM intereses i JOIN contenido c ON c.id=i.producto_id LEFT JOIN usuarios u ON u.id=i.vendedor_id WHERE i.usuario_id=? ORDER BY i.fecha DESC");
+ $q->execute([$yo]);$misIntereses=$q->fetchAll(PDO::FETCH_ASSOC);
 }catch(Throwable $e){error_log("No se pudieron cargar las notificaciones: ".$e->getMessage());$errorNotificaciones="No se pudieron cargar las notificaciones. Comprueba que ejecutaste la migración SQL.";}
 $notificacionesNoLeidas=count(array_filter($mensajesVisitantes,fn($m)=>(int)$m["leido"]===0));
 $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
@@ -64,8 +75,34 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 <nav class="pestanas-mensajes" aria-label="Secciones de notificaciones">
 <a class="pestana-mensajes <?=$tab==="conversaciones"?"activa":""?>" href="mensajes.php?tab=conversaciones">Conversaciones<?php if($mensajesNoLeidos>0):?><span><?=$mensajesNoLeidos?></span><?php endif;?></a>
 <a class="pestana-mensajes <?=$tab==="notificaciones"?"activa":""?>" href="mensajes.php?tab=notificaciones">Notificaciones<?php if($notificacionesNoLeidas>0):?><span><?=$notificacionesNoLeidas?></span><?php endif;?></a>
+<a class="pestana-mensajes <?=$tab==="mis_intereses"?"activa":""?>" href="mensajes.php?tab=mis_intereses">Mis intereses<?php if(count($misIntereses)>0):?><span><?=count($misIntereses)?></span><?php endif;?></a>
 </nav>
-<?php if($tab==="notificaciones"): ?>
+<?php if($tab==="mis_intereses"): ?>
+<section class="panel-formulario panel-notificaciones">
+<h2>Productos que te interesan</h2>
+<p class="ayuda-formulario">Aquí puedes consultar los productos en los que has indicado interés y retirarlo cuando quieras.</p>
+<?php if(!$misIntereses): ?>
+<p class="ayuda-formulario">Todavía no has indicado interés en ningún producto.</p>
+<?php else: ?>
+<div class="lista-notificaciones"><?php foreach($misIntereses as $i): ?>
+<article class="notificacion-item notificacion-mi-interes">
+<div class="notificacion-meta"><strong><?=h($i["titulo"])?></strong><time>Te interesa desde <?=h($i["fecha"])?></time></div>
+<p><b>Vendedor:</b> <?=h($i["vendedor"]??"Usuario")?></p>
+<p><b>Precio:</b> <?=number_format((float)$i["precio"],2,",",".")?></p>
+<div class="acciones-mi-interes">
+<a class="boton boton-secundario" href="index.php?id=<?=(int)$i["producto_id"]?>">Ver producto</a>
+<form method="post" onsubmit="return confirm('¿Quieres retirar tu interés de este producto?');">
+<input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>">
+<input type="hidden" name="accion" value="cancelar_interes">
+<input type="hidden" name="interes_id" value="<?=(int)$i["id"]?>">
+<button class="boton boton-peligro" type="submit">Ya no me interesa</button>
+</form>
+</div>
+</article>
+<?php endforeach; ?></div>
+<?php endif; ?>
+</section>
+<?php elseif($tab==="notificaciones"): ?>
 <?php if(!empty($errorNotificaciones)): ?><div class="error"><?=h($errorNotificaciones)?></div><?php else: ?>
 <section class="panel-formulario panel-notificaciones"><h2>Mensajes de visitantes</h2><p class="ayuda-formulario"><?=$notificacionesNoLeidas?> mensaje(s) sin leer.</p>
 <?php if(!$mensajesVisitantes): ?><p class="ayuda-formulario">Todavía no has recibido mensajes de visitantes.</p><?php else: ?>
