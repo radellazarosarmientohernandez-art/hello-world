@@ -2,7 +2,9 @@
 session_start();
 require_once "conexion.php";
 
-function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
+function h($v) {
+    return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8");
+}
 
 $autenticado = isset($_SESSION["usuario_id"], $_SESSION["usuario"]);
 $esAdmin = $autenticado && (($_SESSION["rol"] ?? "") === "admin");
@@ -10,35 +12,93 @@ $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 
 $contenido = null;
 $imagenes = [];
-if ($id !== null && $id !== false) {
-    $consulta = $conexion->prepare(
-        "SELECT c.id, c.titulo, c.descripcion, c.fecha_actualizacion, u.usuario AS autor
-         FROM contenido c LEFT JOIN usuarios u ON u.id = c.usuario_id
-         WHERE c.id = ? LIMIT 1"
-    );
-    $consulta->execute([$id]);
-    $contenido = $consulta->fetch(PDO::FETCH_ASSOC);
-    if ($contenido) {
-        $consultaImagenes = $conexion->prepare(
-            "SELECT imagen FROM contenido_imagenes WHERE contenido_id = ? ORDER BY id ASC"
-        );
-        $consultaImagenes->execute([$id]);
-        $imagenes = $consultaImagenes->fetchAll(PDO::FETCH_COLUMN);
+$contenidos = [];
+$errorCatalogo = false;
+
+/*
+ * La página pública debe poder seguir mostrando los contenidos antiguos
+ * aunque todavía no se haya ejecutado migracion_usuarios_propietarios.sql.
+ * Detectamos si están disponibles los campos y la tabla de la nueva versión.
+ */
+try {
+    $columnas = $conexion->query("SHOW COLUMNS FROM contenido")->fetchAll(PDO::FETCH_COLUMN);
+    $esquemaNuevo = in_array("titulo", $columnas, true)
+        && in_array("usuario_id", $columnas, true);
+
+    $tablaImagenes = $conexion->query("SHOW TABLES LIKE 'contenido_imagenes'")->fetchColumn();
+    $esquemaNuevo = $esquemaNuevo && ($tablaImagenes !== false);
+
+    if ($id !== null && $id !== false) {
+        if ($esquemaNuevo) {
+            $consulta = $conexion->prepare(
+                "SELECT c.id, c.titulo, c.descripcion, c.fecha_actualizacion,
+                        u.usuario AS autor
+                 FROM contenido c
+                 LEFT JOIN usuarios u ON u.id = c.usuario_id
+                 WHERE c.id = ? LIMIT 1"
+            );
+            $consulta->execute([$id]);
+            $contenido = $consulta->fetch(PDO::FETCH_ASSOC);
+
+            if ($contenido) {
+                $consultaImagenes = $conexion->prepare(
+                    "SELECT imagen FROM contenido_imagenes
+                     WHERE contenido_id = ? ORDER BY id ASC"
+                );
+                $consultaImagenes->execute([$id]);
+                $imagenes = $consultaImagenes->fetchAll(PDO::FETCH_COLUMN);
+            }
+        } else {
+            $consulta = $conexion->prepare(
+                "SELECT id, imagen, descripcion, fecha_actualizacion
+                 FROM contenido WHERE id = ? LIMIT 1"
+            );
+            $consulta->execute([$id]);
+            $contenido = $consulta->fetch(PDO::FETCH_ASSOC);
+
+            if ($contenido) {
+                $contenido["titulo"] = "Contenido #" . (int)$contenido["id"];
+                $contenido["autor"] = null;
+                if (!empty($contenido["imagen"])) {
+                    $imagenes = [$contenido["imagen"]];
+                }
+            }
+        }
+
+        if (!$contenido) {
+            http_response_code(404);
+        }
     } else {
-        http_response_code(404);
+        if ($esquemaNuevo) {
+            $consulta = $conexion->query(
+                "SELECT c.id, c.titulo, c.descripcion, c.fecha_actualizacion,
+                        u.usuario AS autor,
+                        (SELECT ci.imagen FROM contenido_imagenes ci
+                         WHERE ci.contenido_id = c.id ORDER BY ci.id ASC LIMIT 1) AS portada,
+                        (SELECT COUNT(*) FROM contenido_imagenes ci
+                         WHERE ci.contenido_id = c.id) AS total_imagenes
+                 FROM contenido c
+                 ORDER BY c.id DESC"
+            );
+            $contenidos = $consulta->fetchAll(PDO::FETCH_ASSOC);
+        } else {
+            $consulta = $conexion->query(
+                "SELECT id, descripcion, fecha_actualizacion,
+                        imagen AS portada,
+                        CASE WHEN imagen IS NULL OR imagen = '' THEN 0 ELSE 1 END AS total_imagenes
+                 FROM contenido ORDER BY id DESC"
+            );
+            $contenidos = $consulta->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($contenidos as &$item) {
+                $item["titulo"] = "Contenido #" . (int)$item["id"];
+                $item["autor"] = null;
+            }
+            unset($item);
+        }
     }
-} else {
-    $consulta = $conexion->query(
-        "SELECT c.id, c.titulo, c.descripcion, c.fecha_actualizacion,
-                u.usuario AS autor,
-                (SELECT ci.imagen FROM contenido_imagenes ci
-                 WHERE ci.contenido_id = c.id ORDER BY ci.id ASC LIMIT 1) AS portada,
-                (SELECT COUNT(*) FROM contenido_imagenes ci
-                 WHERE ci.contenido_id = c.id) AS total_imagenes
-         FROM contenido c
-         ORDER BY c.id DESC"
-    );
-    $contenidos = $consulta->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $e) {
+    error_log("Error al cargar el catálogo: " . $e->getMessage());
+    $errorCatalogo = true;
 }
 ?>
 <!DOCTYPE html>
@@ -47,7 +107,7 @@ if ($id !== null && $id !== false) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $contenido ? h($contenido["titulo"]) : "Catálogo de contenidos" ?> - Mi sitio web</title>
-<link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
+<link rel="stylesheet" href="styles/estilos.css">
 </head>
 <body style="background-image: url('uploads/fondo.jpg'); background-position: center center; background-repeat: no-repeat; background-size: cover; background-attachment: fixed;">
 <header class="header">
@@ -73,14 +133,21 @@ if ($id !== null && $id !== false) {
 </header>
 
 <main class="pagina">
-    <?php if ($contenido): ?>
+    <?php if ($errorCatalogo): ?>
+        <section class="estado-vacio">
+            <h2>No se pudo cargar el catálogo</h2>
+            <p>Se produjo un problema al consultar los contenidos. Inténtalo de nuevo más tarde.</p>
+        </section>
+    <?php elseif ($contenido): ?>
         <nav class="migas"><a href="index.php">Todos los contenidos</a><span>/</span><?= h($contenido["titulo"]) ?></nav>
         <article class="detalle-contenido">
             <div class="detalle-cabecera">
                 <div>
                     <span class="etiqueta">Contenido #<?= (int)$contenido["id"] ?></span>
                     <h1><?= h($contenido["titulo"]) ?></h1>
-                    <?php if (!empty($contenido["autor"])): ?><p class="autor-contenido">Publicado por <?= h($contenido["autor"]) ?></p><?php endif; ?>
+                    <?php if (!empty($contenido["autor"])): ?>
+                        <p class="autor-contenido">Publicado por <?= h($contenido["autor"]) ?></p>
+                    <?php endif; ?>
                 </div>
                 <div class="acciones-contenido">
                     <?php if ($autenticado): ?><a class="boton" href="mi_cuenta.php">Gestionar contenidos</a><?php endif; ?>
@@ -99,7 +166,9 @@ if ($id !== null && $id !== false) {
                 <div class="sin-imagen">Este contenido todavía no tiene imágenes.</div>
             <?php endif; ?>
             <div class="descripcion-detalle"><?= nl2br(h($contenido["descripcion"])) ?></div>
-            <p class="fecha-contenido">Última actualización: <?= h($contenido["fecha_actualizacion"]) ?></p>
+            <?php if (!empty($contenido["fecha_actualizacion"])): ?>
+                <p class="fecha-contenido">Última actualización: <?= h($contenido["fecha_actualizacion"]) ?></p>
+            <?php endif; ?>
         </article>
     <?php elseif ($id !== null && $id !== false): ?>
         <section class="estado-vacio">
@@ -111,7 +180,11 @@ if ($id !== null && $id !== false) {
         <section class="estado-vacio">
             <h2>Aún no hay contenidos publicados</h2>
             <p>Cuando se publique contenido, aparecerá aquí.</p>
-            <?php if ($autenticado): ?><a class="boton" href="mi_cuenta.php?crear=1">Publicar el primer contenido</a><?php else: ?><a class="boton" href="registro.php">Regístrate para publicar</a><?php endif; ?>
+            <?php if ($autenticado): ?>
+                <a class="boton" href="mi_cuenta.php?crear=1">Publicar el primer contenido</a>
+            <?php else: ?>
+                <a class="boton" href="registro.php">Regístrate para publicar</a>
+            <?php endif; ?>
         </section>
     <?php else: ?>
         <div class="rejilla-contenidos">
@@ -120,13 +193,16 @@ if ($id !== null && $id !== false) {
                     <a class="tarjeta-contenido" href="index.php?id=<?= (int)$item["id"] ?>">
                         <?php if (!empty($item["portada"])): ?>
                             <img class="portada-tarjeta" src="uploads/<?= rawurlencode(basename($item["portada"])) ?>" alt="<?= h($item["titulo"]) ?>">
-                        <?php else: ?><div class="portada-sin-imagen">Sin imagen</div><?php endif; ?>
+                        <?php else: ?>
+                            <div class="portada-sin-imagen">Sin imagen</div>
+                        <?php endif; ?>
                         <div class="tarjeta-cuerpo">
                             <span class="etiqueta">Contenido #<?= (int)$item["id"] ?></span>
                             <h2><?= h($item["titulo"]) ?></h2>
                             <p><?= h(mb_strimwidth($item["descripcion"], 0, 150, "...", "UTF-8")) ?></p>
                             <span class="tarjeta-pie">
-                                <?= (int)$item["total_imagenes"] ?> <?= (int)$item["total_imagenes"] === 1 ? "imagen" : "imágenes" ?>
+                                <?= (int)$item["total_imagenes"] ?>
+                                <?= (int)$item["total_imagenes"] === 1 ? "imagen" : "imágenes" ?>
                                 <span>Ver contenido →</span>
                             </span>
                         </div>
