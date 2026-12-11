@@ -9,12 +9,26 @@ if (!isset($_SESSION["usuario_id"], $_SESSION["usuario"])) {
 }
 
 function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
+function inicialUsuario($usuario) {
+    $usuario = (string)$usuario;
+    if ($usuario === "") return "?";
+    $inicial = function_exists("mb_substr") ? mb_substr($usuario, 0, 1, "UTF-8") : substr($usuario, 0, 1);
+    return function_exists("mb_strtoupper") ? mb_strtoupper($inicial, "UTF-8") : strtoupper($inicial);
+}
+function longitudTexto($texto) {
+    return function_exists("mb_strlen") ? mb_strlen($texto, "UTF-8") : strlen($texto);
+}
 
 $usuarioId = (int)$_SESSION["usuario_id"];
 $esAdmin = (($_SESSION["rol"] ?? "") === "admin");
-$qNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id=? AND leido=0");
-$qNoLeidos->execute([$usuarioId]);
-$mensajesNoLeidos = (int)$qNoLeidos->fetchColumn();
+$mensajesNoLeidos = 0;
+try {
+    $qNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id = ? AND leido = 0");
+    $qNoLeidos->execute([$usuarioId]);
+    $mensajesNoLeidos = (int)$qNoLeidos->fetchColumn();
+} catch (Throwable $e) {
+    error_log("No se pudo consultar el contador de mensajes: " . $e->getMessage());
+}
 $error = "";
 $mensaje = "";
 $usuarioConsulta = $conexion->prepare(
@@ -180,7 +194,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $descripcion = trim($_POST["descripcion"] ?? "");
         $precio = isset($_POST["precio"]) ? (float)$_POST["precio"] : 0;
         $archivos = [];
-        if ($titulo === "" || mb_strlen($titulo) > 255) {
+        if ($titulo === "" || longitudTexto($titulo) > 255) {
             $error = "Escribe un título de hasta 255 caracteres.";
         } elseif ($descripcion === "") {
             $error = "La descripción es obligatoria.";
@@ -298,7 +312,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
     <div class="header-principal">
         <h2><a class="marca" href="index.php">¡Bienvenido, <?= h($_SESSION["usuario"]) ?>!</a></h2>
         <nav class="header-usuario">
-            <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?= h(mb_strtoupper(mb_substr($_SESSION["usuario"], 0, 1))) ?></span><span><strong><?= h($_SESSION["usuario"]) ?></strong><small><?= $esAdmin ? "Administrador" : "Miembro" ?></small></span></span></span>
+            <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?= h(inicialUsuario($_SESSION["usuario"])) ?></span><span><strong><?= h($_SESSION["usuario"]) ?></strong><small><?= $esAdmin ? "Administrador" : "Miembro" ?></small></span></span></span>
             <a class="boton boton-cabecera boton-cabecera-secundario" href="index.php">Ver catálogo</a>
             <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if ($mensajesNoLeidos > 0): ?><span class="contador-notificaciones"><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
             <?php if ($esAdmin): ?><a class="boton boton-cabecera boton-cabecera-secundario" href="admin_usuarios.php">Usuarios</a><?php endif; ?>
@@ -318,7 +332,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
         <div class="perfil-cabecera">
             <?php if (!empty($perfil["foto_perfil"])): ?>
                 <img class="foto-perfil" src="uploads/perfiles/<?= rawurlencode(basename($perfil["foto_perfil"])) ?>" alt="Foto de perfil">
-            <?php else: ?><div class="foto-perfil foto-perfil-vacia"><?= h(mb_strtoupper(mb_substr($perfil["usuario"],0,1))) ?></div><?php endif; ?>
+            <?php else: ?><div class="foto-perfil foto-perfil-vacia"><?= h(inicialUsuario($perfil["usuario"])) ?></div><?php endif; ?>
             <div><span class="etiqueta">Perfil de usuario</span><h2><?= h($perfil["nombre_completo"] ?: $perfil["usuario"]) ?></h2><p>@<?= h($perfil["usuario"]) ?></p></div>
         </div>
         <details class="perfil-detalles">
