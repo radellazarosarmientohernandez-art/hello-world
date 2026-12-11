@@ -68,6 +68,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </form>
     <p class="texto-alternativo">¿Todavía no tienes cuenta? <a href="registro.php">Regístrate</a>.</p>
 </section>
-<footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer>
+<footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span></footer>
 </body>
 </html>
