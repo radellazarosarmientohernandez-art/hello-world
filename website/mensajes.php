@@ -1,0 +1,27 @@
+<?php
+session_start();require_once "conexion.php";
+if(!isset($_SESSION["usuario_id"])){header("Location: login.php");exit;}
+function h($v){return htmlspecialchars((string)$v,ENT_QUOTES,"UTF-8");}
+$yo=(int)$_SESSION["usuario_id"];
+if(empty($_SESSION["csrf_token"]))$_SESSION["csrf_token"]=bin2hex(random_bytes(32));
+$error="";$destino=filter_input(INPUT_GET,"para",FILTER_UNSAFE_RAW);$destino=trim((string)$destino);
+if($_SERVER["REQUEST_METHOD"]==="POST"){
+ if(!hash_equals($_SESSION["csrf_token"],$_POST["csrf_token"]??"")){http_response_code(403);exit("Formulario caducado.");}
+ $destId=filter_var($_POST["destinatario_id"]??null,FILTER_VALIDATE_INT);$texto=trim($_POST["mensaje"]??"");
+ if(!$destId||$destId===$yo||$texto===""||mb_strlen($texto)>5000)$error="Selecciona un destinatario y escribe un mensaje de hasta 5000 caracteres.";
+ else{$q=$conexion->prepare("SELECT id FROM usuarios WHERE id=?");$q->execute([$destId]);if(!$q->fetchColumn())$error="El usuario seleccionado no existe.";else{$q=$conexion->prepare("INSERT INTO mensajes(remitente_id,destinatario_id,mensaje) VALUES(?,?,?)");$q->execute([$yo,$destId,$texto]);header("Location: mensajes.php?conversacion=".$destId);exit;}}
+}
+$destId=filter_input(INPUT_GET,"conversacion",FILTER_VALIDATE_INT);
+if($destino!==""){$q=$conexion->prepare("SELECT id FROM usuarios WHERE usuario=?");$q->execute([$destino]);$destId=(int)$q->fetchColumn();}
+$contactos=$conexion->prepare("SELECT u.id,u.usuario,MAX(m.fecha_envio) AS ultimo FROM usuarios u LEFT JOIN mensajes m ON ((m.remitente_id=u.id AND m.destinatario_id=?) OR (m.destinatario_id=u.id AND m.remitente_id=?)) WHERE u.id<>? GROUP BY u.id ORDER BY ultimo DESC,u.usuario");
+$contactos->execute([$yo,$yo,$yo]);$usuarios=$contactos->fetchAll(PDO::FETCH_ASSOC);
+$chat=[];$persona=null;
+if($destId&&$destId!==$yo){$q=$conexion->prepare("SELECT id,usuario FROM usuarios WHERE id=?");$q->execute([$destId]);$persona=$q->fetch(PDO::FETCH_ASSOC);if($persona){$q=$conexion->prepare("SELECT m.*,a.usuario AS remitente,b.usuario AS destinatario FROM mensajes m JOIN usuarios a ON a.id=m.remitente_id JOIN usuarios b ON b.id=m.destinatario_id WHERE (m.remitente_id=? AND m.destinatario_id=?) OR (m.remitente_id=? AND m.destinatario_id=?) ORDER BY m.fecha_envio ASC");$q->execute([$yo,$destId,$destId,$yo]);$chat=$q->fetchAll(PDO::FETCH_ASSOC);$q=$conexion->prepare("UPDATE mensajes SET leido=1 WHERE remitente_id=? AND destinatario_id=?");$q->execute([$destId,$yo]);}}
+?>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mensajes - Mi sitio web</title><link rel="stylesheet" href="styles/estilos.css?v=3"></head><body class="cuenta-body">
+<header class="header"><div class="header-principal"><h2><a class="marca" href="index.php">Mi sitio web</a></h2><nav class="header-usuario"><a class="boton boton-cabecera boton-cabecera-secundario" href="mi_cuenta.php">Mi cuenta</a><a class="logout" href="cerrar_sesion.php">Cerrar sesión</a></nav></div><span class="etiqueta">Comunidad</span><h1 class="catalogo-titulo">Mensajes</h1><p class="catalogo-descripcion">Comunícate directamente con otros usuarios.</p></header>
+<main class="pagina"><?php if($error):?><div class="error"><?=h($error)?></div><?php endif;?>
+<div class="panel-formulario mensajes-layout"><aside><h2>Usuarios</h2><?php foreach($usuarios as $u):?><a class="contacto-mensaje <?=$destId===(int)$u["id"]?"activo":""?>" href="mensajes.php?conversacion=<?=(int)$u["id"]?>"><?=h($u["usuario"])?></a><?php endforeach;?></aside>
+<section class="conversacion"><?php if($persona):?><h2>Conversación con <?=h($persona["usuario"])?></h2><div class="lista-mensajes"><?php foreach($chat as $m):?><article class="burbuja-mensaje <?=$m["remitente_id"]===$yo?"propio":""?>"><strong><?=h($m["remitente"])?></strong><p><?=nl2br(h($m["mensaje"]))?></p><small><?=h($m["fecha_envio"])?></small></article><?php endforeach;?></div>
+<form method="post" class="form-enviar-mensaje"><input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>"><input type="hidden" name="destinatario_id" value="<?=(int)$persona["id"]?>"><label for="mensaje">Escribe un mensaje</label><textarea id="mensaje" name="mensaje" rows="4" maxlength="5000" required></textarea><button class="boton" type="submit">Enviar mensaje</button></form>
+<?php else:?><div class="estado-vacio"><h2>Selecciona un usuario</h2><p>Elige un contacto para ver la conversación o abre el perfil de un producto y pulsa Contactar al vendedor.</p></div><?php endif;?></section></div></main></body></html>
