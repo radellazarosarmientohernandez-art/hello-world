@@ -102,7 +102,7 @@ if ($producto && $_SERVER["REQUEST_METHOD"] === "POST") {
         } elseif ((int)$producto["usuario_id"] === 0) {
             $errorAccion = "Este producto no tiene un vendedor disponible para contactar.";
         } else {
-            $nombreGuardado = $contacto === "" ? "Anónimo" : ($nombre !== "" ? mb_substr($nombre, 0, 80, "UTF-8") : "Visitante");
+            $nombreGuardado = $contacto === "" ? "Anónimo" : ($nombre !== "" ? substr($nombre, 0, 80) : "Visitante");
             $st = $conexion->prepare("INSERT INTO mensajes_visitantes (producto_id, vendedor_id, nombre, contacto, mensaje) VALUES (?, ?, ?, ?, ?)");
             $st->execute([(int)$producto["id"], (int)$producto["usuario_id"], $nombreGuardado, $contacto !== "" ? $contacto : null, $texto]);
             header("Location: index.php?id=".(int)$producto["id"]."&enviado=1#contactar");
@@ -151,6 +151,7 @@ if ($producto) {
  <?php if($autenticado): ?>
   <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(inicialUsuario($_SESSION["usuario"]))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?= $esAdmin?"Administrador":"Miembro" ?></small></span></span></span>
   <a class="boton boton-cabecera" href="mi_cuenta.php">Mi cuenta</a>
+  <a class="boton boton-cabecera boton-cabecera-secundario" href="notificaciones.php">Notificaciones</a>
   <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if($mensajesNoLeidos>0): ?><span class="contador-notificaciones"><?= $mensajesNoLeidos>99?"99+":$mensajesNoLeidos ?></span><?php endif; ?></a>
   <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
  <?php else: ?>
