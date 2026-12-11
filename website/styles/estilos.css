@@ -1555,3 +1555,239 @@ body {
         width: 100%;
     }
 }
+
+
+/* =========================================================
+   REDISEÑO VISUAL: interfaz limpia, plana y consistente
+   ========================================================= */
+:root {
+    --fondo: #f2f5f8;
+    --texto: #243447;
+    --gris: #64748b;
+    --azul: #173b70;
+    --azul-claro: #2864ad;
+    --azul-oscuro: #102747;
+    --acento: #168477;
+    --borde-suave: #dce4ec;
+    --sombra: 0 8px 24px rgba(24, 43, 64, .07);
+}
+html { min-height: 100%; background: var(--fondo); }
+body, body.cuenta-body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--texto);
+    background: var(--fondo);
+}
+.header {
+    display: block;
+    padding: 17px max(4%, calc((100% - 1180px) / 2)) 22px;
+    color: #f8fafc;
+    background: #142b40;
+    border: 0;
+    border-bottom: 3px solid var(--acento);
+    box-shadow: none;
+}
+.header-principal {
+    width: 100%;
+    max-width: 1180px;
+    min-height: 48px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+.header .header-principal h2 { margin: 0; font-size: 23px; }
+.header .marca { color: #fff; text-decoration: none; }
+.header-usuario {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+    color: #f8fafc;
+}
+.usuario-sesion {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 6px 6px;
+    color: #fff;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 999px;
+}
+.usuario-avatar {
+    display: inline-grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    color: #123b42;
+    background: #a8e0d2;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 800;
+}
+.header .rol-usuario {
+    padding: 7px 12px;
+    color: #d7f4ec;
+    background: rgba(22,132,119,.18);
+    border: 1px solid rgba(116,205,185,.35);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.header .boton-cabecera,
+.header .logout {
+    display: inline-flex;
+    min-height: 39px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 8px 14px;
+    color: #f8fafc;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    box-shadow: none;
+}
+.header .boton-cabecera:hover,
+.header .logout:hover {
+    color: #102d42;
+    background: #fff;
+    border-color: #fff;
+}
+.header .catalogo-cabecera {
+    width: min(1180px, 100%);
+    margin: 18px auto 0;
+    padding: 0;
+    color: #fff;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+.header .catalogo-cabecera h1,
+.header .catalogo-titulo { color: #fff; }
+.header .catalogo-cabecera p,
+.header .catalogo-descripcion { color: #d5e0e9; }
+.header > .etiqueta {
+    display: inline-block;
+    margin: 16px 0 5px;
+    padding: 5px 10px;
+    color: #b9eee1;
+    background: rgba(22,132,119,.16);
+    border: 1px solid rgba(116,205,185,.25);
+    border-radius: 999px;
+}
+.header > .catalogo-titulo { margin: 2px 0 4px; }
+.header > .catalogo-descripcion { margin: 0; }
+.pagina {
+    width: min(1180px, 92%);
+    margin: 32px auto 64px;
+}
+.cuenta-pagina { gap: 22px; }
+.panel-formulario,
+.estado-vacio,
+.detalle-contenido,
+.tarjeta-contenido {
+    background: #fff;
+    border: 1px solid var(--borde-suave);
+    border-radius: 13px;
+    box-shadow: var(--sombra);
+}
+.panel-formulario { padding: 25px; }
+.perfil-panel { max-width: none; }
+.perfil-cabecera { margin-bottom: 17px; }
+.perfil-detalles { border-color: var(--borde-suave); }
+.perfil-detalles summary { color: #155e75; }
+.cuenta-lista-cabecera {
+    padding: 2px 1px;
+    align-items: end;
+}
+.cuenta-lista-cabecera h2 {
+    margin: 5px 0 0;
+    color: #173b59;
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -.35px;
+}
+.cuenta-lista-cabecera .etiqueta {
+    color: #147568;
+    background: #e2f4ef;
+    border: 1px solid #c8e9df;
+}
+.boton {
+    border-radius: 8px;
+    box-shadow: none;
+    font-weight: 650;
+}
+.boton:hover { box-shadow: 0 5px 12px rgba(23,59,112,.13); }
+.boton-secundario {
+    color: #24445d;
+    background: #edf2f6;
+    border: 1px solid #d7e0e8;
+}
+.boton-secundario:hover { background: #e1eaf1; }
+.boton-peligro { background: #b83c4b; }
+.acciones-tarjeta {
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid var(--borde-suave);
+    border-top: 0;
+    border-radius: 0 0 13px 13px;
+    box-shadow: none;
+}
+.tarjeta-contenido {
+    overflow: hidden;
+    box-shadow: none;
+    transition: border-color .18s ease, transform .18s ease;
+}
+.tarjeta-contenido:hover {
+    border-color: #9db9cb;
+    transform: translateY(-2px);
+}
+.estado-vacio {
+    padding: 44px 24px;
+    text-align: center;
+    box-shadow: none;
+}
+.estado-vacio h2 { color: #213d55; }
+.estado-vacio p { max-width: 520px; margin: 8px auto 0; color: var(--gris); line-height: 1.65; }
+.vacio-icono {
+    display: grid;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 14px;
+    place-items: center;
+    color: #147568;
+    background: #e2f4ef;
+    border-radius: 16px;
+    font-size: 31px;
+    font-weight: 400;
+}
+.form-contenido input,
+.form-contenido textarea {
+    background: #f8fafc;
+    border-color: #d7e0e8;
+    border-radius: 8px;
+}
+.form-contenido input:focus,
+.form-contenido textarea:focus { border-color: #3c91a0; box-shadow: 0 0 0 3px rgba(60,145,160,.12); }
+.mensaje-exito { border-radius: 9px; }
+@media (max-width: 700px) {
+    .header { padding: 16px 4% 20px; }
+    .header-principal { flex-direction: column; align-items: center; text-align: center; }
+    .header-usuario { justify-content: center; }
+    .header-usuario .boton, .header-usuario .logout { width: auto; }
+    .header > .catalogo-titulo, .header > .catalogo-descripcion { text-align: center; }
+    .panel-formulario { padding: 19px; }
+}
+@media (max-width: 480px) {
+    .header-usuario { gap: 7px; }
+    .header-usuario .boton, .header-usuario .logout { padding: 8px 10px; font-size: 12px; }
+    .cuenta-lista-cabecera { align-items: stretch; }
+    .cuenta-lista-cabecera .boton { width: 100%; }
+}
