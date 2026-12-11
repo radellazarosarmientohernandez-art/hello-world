@@ -78,6 +78,7 @@ try {
                         (SELECT COUNT(*) FROM contenido_imagenes ci
                          WHERE ci.contenido_id = c.id) AS total_imagenes
                  FROM contenido c
+                 LEFT JOIN usuarios u ON u.id = c.usuario_id
                  ORDER BY c.id DESC"
             );
             $contenidos = $consulta->fetchAll(PDO::FETCH_ASSOC);
