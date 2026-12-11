@@ -604,7 +604,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .burbuja-mensaje{max-width:82%;align-self:flex-start;padding:12px 15px;background:#fff;border:1px solid var(--line);border-radius:5px 14px 14px 14px}
 .burbuja-mensaje.propio{align-self:flex-end;background:#e7f0fc;border-color:#cbdcf3;border-radius:14px 5px 14px 14px}
 .burbuja-mensaje strong{color:var(--green-dark);font-size:11px}.burbuja-mensaje p{margin:7px 0;color:var(--ink);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
-.burbuja-mensaje small{color:var(--muted);font-size:10px}.form-enviar-mensaje{margin-top:18px}.form-enviar-mensaje button{width:auto;margin-top:12px}
+.burbuja-mensaje small{color:var(--muted);font-size:10px}.form-enviar-mensaje{margin-top:18px}.boton-enviar-mensaje{width:auto;min-height:43px;margin:0;padding:11px 18px;font-size:12px;font-weight:900;letter-spacing:.2px}.form-enviar-mensaje .boton-enviar-mensaje{margin-top:12px}
 @media(max-width:900px){.filtros-catalogo{grid-template-columns:repeat(2,minmax(0,1fr))}.filtros-catalogo input[type="search"]{grid-column:1/-1}}
 @media(max-width:600px){.filtros-catalogo{grid-template-columns:1fr;padding:13px}.filtros-catalogo input[type="search"]{grid-column:auto}.filtros-catalogo button,.filtros-catalogo .boton{width:100%}.mensajes-layout{grid-template-columns:1fr}.mensajes-layout aside{padding:0 0 16px;border-right:0;border-bottom:1px solid var(--line)}.burbuja-mensaje{max-width:95%}.tabla-usuarios{min-width:650px}}
 
