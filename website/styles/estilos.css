@@ -1279,3 +1279,11 @@ strong, b,
  .notificacion-mi-interes .acciones-mi-interes form,
  .notificacion-mi-interes .acciones-mi-interes .boton{width:100%}
 }
+
+
+/* Actividad integrada en Mi cuenta */
+.pestanas-cuenta{margin:0 0 22px}
+.actividad-cuenta{min-width:0}
+.actividad-cuenta>.pestanas-mensajes{margin-top:0}
+.actividad-cuenta .mensajes-layout{margin-top:0}
+@media(max-width:600px){.pestanas-cuenta{width:100%;grid-template-columns:1fr 1fr}.pestanas-cuenta .pestana-mensajes{white-space:normal;text-align:center}}
