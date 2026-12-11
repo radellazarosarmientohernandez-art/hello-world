@@ -151,5 +151,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </form>
     <p class="texto-alternativo">¿Ya tienes cuenta? <a href="login.php">Inicia sesión</a>.</p>
 </section>
+<footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer>
 </body>
 </html>
