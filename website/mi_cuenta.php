@@ -25,6 +25,14 @@ $esAdmin = (($_SESSION["rol"] ?? "") === "admin");
 $mensajesNoLeidos = 0;
 $mensajesVisitantesNoLeidos = 0;
 $personasInteresadasCount = 0;
+$productosInteresCount = 0;
+try {
+    $qProductosInteres = $conexion->prepare("SELECT COUNT(*) FROM intereses WHERE usuario_id = ?");
+    $qProductosInteres->execute([$usuarioId]);
+    $productosInteresCount = (int)$qProductosInteres->fetchColumn();
+} catch (Throwable $e) {
+    error_log("No se pudo consultar el contador de productos de interés: " . $e->getMessage());
+}
 try {
     $qPersonasInteresadas = $conexion->prepare("SELECT COUNT(*) FROM intereses WHERE vendedor_id = ?");
     $qPersonasInteresadas->execute([$usuarioId]);
@@ -351,8 +359,8 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 <main class="pagina cuenta-pagina">
     <nav class="pestanas-mensajes pestanas-cuenta" aria-label="Secciones de Mi cuenta">
         <a class="pestana-mensajes <?= $tabCuenta === "perfil" ? "activa" : "" ?>" href="mi_cuenta.php?tab=perfil">Perfil</a>
-        <a class="pestana-mensajes <?= $tabCuenta === "productos" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos">Productos Publicados</a>
-        <a class="pestana-mensajes <?= $tabCuenta === "productos_interes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos_interes">Productos de Interés</a>
+        <a class="pestana-mensajes <?= $tabCuenta === "productos" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos">Productos Publicados<?php if (count($contenidos) > 0): ?><span aria-label="<?= count($contenidos) ?> productos publicados"><?= count($contenidos) > 99 ? "99+" : count($contenidos) ?></span><?php endif; ?></a>
+        <a class="pestana-mensajes <?= $tabCuenta === "productos_interes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos_interes">Productos de Interés<?php if ($productosInteresCount > 0): ?><span aria-label="<?= $productosInteresCount ?> productos de interés"><?= $productosInteresCount > 99 ? "99+" : $productosInteresCount ?></span><?php endif; ?></a>
         <a class="pestana-mensajes <?= $tabCuenta === "personas_interesadas" ? "activa" : "" ?>" href="mi_cuenta.php?tab=personas_interesadas">Personas Interesadas<?php if ($personasInteresadasCount > 0): ?><span aria-label="<?= $personasInteresadasCount ?> personas interesadas"><?= $personasInteresadasCount > 99 ? "99+" : $personasInteresadasCount ?></span><?php endif; ?></a>
         <a class="pestana-mensajes <?= $tabCuenta === "mensajes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=mensajes">Mensajes<?php if ($mensajesNoLeidos > 0): ?><span><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
     </nav>
