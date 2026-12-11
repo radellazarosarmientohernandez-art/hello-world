@@ -1469,3 +1469,23 @@ strong, b,
     .header > .catalogo-titulo{font-size:clamp(31px,9vw,40px)}
     .header > .catalogo-descripcion{font-size:12px}
 }
+
+
+/* Acciones de mensajería: proteger el contraste frente a enlaces de notificaciones */
+.notificacion-item a.boton-enviar-mensaje,
+.notificacion-item a.boton-enviar-mensaje:visited {
+    color: #fff;
+    background: #2563a8;
+    border: 1px solid #2563a8;
+    text-decoration: none;
+}
+.notificacion-item a.boton-enviar-mensaje:hover,
+.notificacion-item a.boton-enviar-mensaje:focus-visible {
+    color: #fff;
+    background: #1e4778;
+    border-color: #1e4778;
+}
+.notificacion-item a.boton-enviar-mensaje:focus-visible {
+    outline: 3px solid rgba(37, 99, 168, .32);
+    outline-offset: 3px;
+}
