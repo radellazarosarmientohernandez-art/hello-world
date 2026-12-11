@@ -1,0 +1,396 @@
+<?php
+session_start();
+require_once "conexion.php";
+
+if (!isset($_SESSION["usuario_id"], $_SESSION["usuario"])) {
+    header("Location: login.php");
+    exit;
+}
+
+function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
+
+$usuarioId = (int)$_SESSION["usuario_id"];
+$esAdmin = (($_SESSION["rol"] ?? "") === "admin");
+$error = "";
+$mensaje = "";
+$usuarioConsulta = $conexion->prepare(
+    "SELECT id, usuario, rol, telefono, nombre_completo, foto_perfil, correo, direccion
+     FROM usuarios WHERE id = ? LIMIT 1"
+);
+$usuarioConsulta->execute([$usuarioId]);
+$perfil = $usuarioConsulta->fetch(PDO::FETCH_ASSOC);
+if (!$perfil) {
+    $_SESSION = [];
+    session_destroy();
+    header("Location: login.php");
+    exit;
+}
+
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
+
+function obtenerArchivosImagen($campo, &$error, $maximo = 15) {
+    $resultado = [];
+    if (!isset($_FILES[$campo]) || !is_array($_FILES[$campo]["name"])) return $resultado;
+    $tipos = ["image/jpeg"=>"jpg", "image/png"=>"png", "image/gif"=>"gif", "image/webp"=>"webp"];
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $total = count($_FILES[$campo]["name"]);
+    for ($i=0; $i<$total; $i++) {
+        $codigo = $_FILES[$campo]["error"][$i];
+        if ($codigo === UPLOAD_ERR_NO_FILE) continue;
+        if ($codigo !== UPLOAD_ERR_OK) { $error = "No se pudo recibir una de las imágenes."; break; }
+        $temporal = $_FILES[$campo]["tmp_name"][$i];
+        $mime = finfo_file($finfo, $temporal);
+        $tamano = (int)$_FILES[$campo]["size"][$i];
+        if (!isset($tipos[$mime]) || $tamano <= 0 || $tamano > 8*1024*1024) {
+            $error = "Las imágenes deben ser JPG, PNG, GIF o WEBP y no superar 8 MB cada una.";
+            break;
+        }
+        $resultado[] = ["temporal"=>$temporal, "nombre"=>bin2hex(random_bytes(16)).".".$tipos[$mime]];
+    }
+    finfo_close($finfo);
+    if (count($resultado) > $maximo) $error = "Puedes seleccionar como máximo ".$maximo." imágenes nuevas.";
+    return $resultado;
+}
+
+function guardarArchivosImagen($archivos) {
+    $guardados = [];
+    foreach ($archivos as $archivo) {
+        $ruta = __DIR__ . "/uploads/" . $archivo["nombre"];
+        if (!move_uploaded_file($archivo["temporal"], $ruta)) {
+            throw new RuntimeException("No se pudo guardar una imagen en uploads.");
+        }
+        $guardados[] = $archivo["nombre"];
+    }
+    return $guardados;
+}
+
+function borrarImagenesNoReferenciadas(PDO $db, $nombres) {
+    $q = $db->prepare("SELECT COUNT(*) FROM contenido_imagenes WHERE imagen = ?");
+    foreach (array_unique($nombres) as $nombre) {
+        $q->execute([$nombre]);
+        if ((int)$q->fetchColumn() === 0) {
+            $ruta = __DIR__ . "/uploads/" . basename($nombre);
+            if (is_file($ruta)) unlink($ruta);
+        }
+    }
+}
+
+function buscarContenido(PDO $db, $id, $esAdmin, $usuarioId) {
+    if ($esAdmin) {
+        $q = $db->prepare("SELECT * FROM contenido WHERE id = ? LIMIT 1");
+        $q->execute([$id]);
+    } else {
+        $q = $db->prepare("SELECT * FROM contenido WHERE id = ? AND usuario_id = ? LIMIT 1");
+        $q->execute([$id, $usuarioId]);
+    }
+    return $q->fetch(PDO::FETCH_ASSOC);
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"] ?? "")) {
+        http_response_code(403);
+        exit("La sesión del formulario ha caducado. Recarga la página.");
+    }
+
+    $accion = $_POST["accion"] ?? "";
+
+    if ($accion === "actualizar_perfil") {
+        $telefono = trim($_POST["telefono"] ?? "");
+        $nombre = trim($_POST["nombre_completo"] ?? "");
+        $correo = trim($_POST["correo"] ?? "");
+        $direccion = trim($_POST["direccion"] ?? "");
+
+        if ($telefono === "" || !preg_match('/^[0-9+(). \-]{7,30}$/D', $telefono)) {
+            $error = "El número de teléfono es obligatorio y debe ser válido.";
+        } elseif ($correo !== "" && !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            $error = "El correo electrónico no tiene un formato válido.";
+        } else {
+            $foto = $perfil["foto_perfil"];
+            if (isset($_FILES["foto_perfil"]) && $_FILES["foto_perfil"]["error"] !== UPLOAD_ERR_NO_FILE) {
+                $f = $_FILES["foto_perfil"];
+                $fi = finfo_open(FILEINFO_MIME_TYPE);
+                $mime = $f["error"] === UPLOAD_ERR_OK ? finfo_file($fi, $f["tmp_name"]) : "";
+                finfo_close($fi);
+                $tipos = ["image/jpeg"=>"jpg", "image/png"=>"png", "image/webp"=>"webp"];
+                if ($f["error"] !== UPLOAD_ERR_OK || $f["size"] > 3*1024*1024 || !isset($tipos[$mime])) {
+                    $error = "La foto debe ser JPG, PNG o WEBP y no superar 3 MB.";
+                } else {
+                    $dir = __DIR__ . "/uploads/perfiles";
+                    if (!is_dir($dir)) mkdir($dir, 0755, true);
+                    $nuevo = bin2hex(random_bytes(16)).".".$tipos[$mime];
+                    if (move_uploaded_file($f["tmp_name"], $dir."/".$nuevo)) {
+                        if ($foto && is_file($dir."/".basename($foto))) unlink($dir."/".basename($foto));
+                        $foto = $nuevo;
+                    } else {
+                        $error = "No se pudo guardar la foto de perfil.";
+                    }
+                }
+            }
+            if ($error === "") {
+                $q = $conexion->prepare(
+                    "UPDATE usuarios SET telefono=?, nombre_completo=?, correo=?, direccion=?, foto_perfil=? WHERE id=?"
+                );
+                $q->execute([$telefono, $nombre ?: null, $correo ?: null, $direccion ?: null, $foto, $usuarioId]);
+                $mensaje = "Los datos del perfil se actualizaron correctamente.";
+                $usuarioConsulta->execute([$usuarioId]);
+                $perfil = $usuarioConsulta->fetch(PDO::FETCH_ASSOC);
+            }
+        }
+    }
+
+    if ($accion === "eliminar_contenido") {
+        $idBorrar = filter_var($_POST["contenido_id"] ?? null, FILTER_VALIDATE_INT);
+        $registro = $idBorrar ? buscarContenido($conexion, $idBorrar, $esAdmin, $usuarioId) : false;
+        if (!$registro) {
+            http_response_code(403);
+            exit("No tienes permiso para eliminar ese contenido.");
+        }
+        $q = $conexion->prepare("SELECT imagen FROM contenido_imagenes WHERE contenido_id=?");
+        $q->execute([$idBorrar]);
+        $archivos = $q->fetchAll(PDO::FETCH_COLUMN);
+        $borrar = $conexion->prepare("DELETE FROM contenido WHERE id=?");
+        $borrar->execute([$idBorrar]);
+        borrarImagenesNoReferenciadas($conexion, $archivos);
+        header("Location: mi_cuenta.php?eliminado=1");
+        exit;
+    }
+
+    if ($accion === "guardar_contenido") {
+        $idEditar = filter_var($_POST["contenido_id"] ?? null, FILTER_VALIDATE_INT);
+        $esEdicion = !empty($idEditar);
+        $registro = $esEdicion ? buscarContenido($conexion, $idEditar, $esAdmin, $usuarioId) : null;
+        if ($esEdicion && !$registro) {
+            http_response_code(403);
+            exit("No tienes permiso para modificar ese contenido.");
+        }
+
+        $titulo = trim($_POST["titulo"] ?? "");
+        $descripcion = trim($_POST["descripcion"] ?? "");
+        $archivos = [];
+        if ($titulo === "" || mb_strlen($titulo) > 255) {
+            $error = "Escribe un título de hasta 255 caracteres.";
+        } elseif ($descripcion === "") {
+            $error = "La descripción es obligatoria.";
+        } else {
+            $archivos = obtenerArchivosImagen("imagenes", $error);
+        }
+
+        $actuales = [];
+        if ($error === "" && $esEdicion) {
+            $q = $conexion->prepare("SELECT id, imagen FROM contenido_imagenes WHERE contenido_id=? ORDER BY id");
+            $q->execute([$idEditar]);
+            $actuales = $q->fetchAll(PDO::FETCH_ASSOC);
+        }
+        $quitar = array_values(array_unique(array_filter(array_map("intval", $_POST["quitar_imagenes"] ?? []))));
+        $idsValidos = array_map("intval", array_column($actuales, "id"));
+        foreach ($quitar as $qid) {
+            if (!in_array($qid, $idsValidos, true)) { $error = "La selección de imágenes no es válida."; break; }
+        }
+        $restantes = count($actuales) - count($quitar);
+        if ($error === "" && $restantes + count($archivos) > 15) $error = "Un contenido puede tener como máximo 15 imágenes.";
+        if ($error === "" && !$esEdicion && count($archivos) === 0) $error = "Selecciona al menos una imagen.";
+
+        if ($error === "") {
+            $guardados = [];
+            try {
+                $guardados = guardarArchivosImagen($archivos);
+                $conexion->beginTransaction();
+                $imagenesQuitadas = [];
+                if ($esEdicion) {
+                    $q = $conexion->prepare("UPDATE contenido SET titulo=?, descripcion=? WHERE id=?");
+                    $q->execute([$titulo, $descripcion, $idEditar]);
+                    if ($quitar) {
+                        $marks = implode(",", array_fill(0, count($quitar), "?"));
+                        $q = $conexion->prepare("SELECT imagen FROM contenido_imagenes WHERE contenido_id=? AND id IN ($marks)");
+                        $q->execute(array_merge([$idEditar], $quitar));
+                        $imagenesQuitadas = $q->fetchAll(PDO::FETCH_COLUMN);
+                        $q = $conexion->prepare("DELETE FROM contenido_imagenes WHERE contenido_id=? AND id IN ($marks)");
+                        $q->execute(array_merge([$idEditar], $quitar));
+                    }
+                } else {
+                    $q = $conexion->prepare("INSERT INTO contenido (usuario_id, titulo, descripcion) VALUES (?, ?, ?)");
+                    $q->execute([$usuarioId, $titulo, $descripcion]);
+                    $idEditar = (int)$conexion->lastInsertId();
+                }
+                if ($guardados) {
+                    $q = $conexion->prepare("INSERT INTO contenido_imagenes (contenido_id, imagen) VALUES (?, ?)");
+                    foreach ($guardados as $nombreArchivo) $q->execute([$idEditar, $nombreArchivo]);
+                }
+                $conexion->commit();
+                if ($imagenesQuitadas) borrarImagenesNoReferenciadas($conexion, $imagenesQuitadas);
+                header("Location: mi_cuenta.php?guardado=1");
+                exit;
+            } catch (Throwable $e) {
+                if ($conexion->inTransaction()) $conexion->rollBack();
+                foreach ($guardados as $nombreArchivo) {
+                    $ruta = __DIR__ . "/uploads/" . $nombreArchivo;
+                    if (is_file($ruta)) unlink($ruta);
+                }
+                error_log($e->getMessage());
+                $error = "No se pudo guardar el contenido. Comprueba los permisos de uploads.";
+            }
+        }
+    }
+}
+
+if (isset($_GET["eliminado"])) $mensaje = "El contenido se eliminó correctamente.";
+if (isset($_GET["guardado"])) $mensaje = "El contenido se guardó correctamente.";
+if (isset($_GET["bienvenida"])) $mensaje = "Tu cuenta se creó correctamente. ¡Bienvenido!";
+
+$idEditarGet = filter_input(INPUT_GET, "editar", FILTER_VALIDATE_INT);
+$contenidoEditar = null;
+$imagenesEditar = [];
+if ($idEditarGet) {
+    $contenidoEditar = buscarContenido($conexion, $idEditarGet, $esAdmin, $usuarioId);
+    if (!$contenidoEditar) {
+        http_response_code(403);
+        exit("No tienes permiso para modificar ese contenido.");
+    }
+    $q = $conexion->prepare("SELECT id, imagen FROM contenido_imagenes WHERE contenido_id=? ORDER BY id");
+    $q->execute([$idEditarGet]);
+    $imagenesEditar = $q->fetchAll(PDO::FETCH_ASSOC);
+}
+
+if ($esAdmin) {
+    $q = $conexion->query(
+        "SELECT c.id,c.titulo,c.descripcion,c.fecha_actualizacion,u.usuario AS autor,
+                (SELECT imagen FROM contenido_imagenes WHERE contenido_id=c.id ORDER BY id LIMIT 1) AS portada
+         FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id ORDER BY c.id DESC"
+    );
+} else {
+    $q = $conexion->prepare(
+        "SELECT c.id,c.titulo,c.descripcion,c.fecha_actualizacion,u.usuario AS autor,
+                (SELECT imagen FROM contenido_imagenes WHERE contenido_id=c.id ORDER BY id LIMIT 1) AS portada
+         FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id
+         WHERE c.usuario_id=? ORDER BY c.id DESC"
+    );
+    $q->execute([$usuarioId]);
+}
+$contenidos = $q->fetchAll(PDO::FETCH_ASSOC);
+
+$mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuenta - Mi sitio web</title>
+<link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
+</head>
+<body style="background-image:url('uploads/fondo.jpg');background-position:center;background-repeat:no-repeat;background-size:cover;background-attachment:fixed;">
+<header class="header">
+    <div class="header-principal">
+        <h2><a class="marca" href="index.php">Mi sitio web</a></h2>
+        <nav class="header-usuario">
+            <a class="boton boton-cabecera boton-cabecera-secundario" href="index.php">Ver catálogo</a>
+            <span><?= h($_SESSION["usuario"]) ?></span>
+            <span class="rol-usuario"><?= $esAdmin ? "Administrador" : "Miembro" ?></span>
+            <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
+        </nav>
+    </div>
+    <span class="etiqueta">Área personal</span>
+    <h1 class="catalogo-titulo"><?= $esAdmin ? "Panel de administración" : "Mi cuenta" ?></h1>
+    <p class="catalogo-descripcion"><?= $esAdmin ? "Gestiona todos los contenidos y tu perfil." : "Administra tus publicaciones y tus datos personales." ?></p>
+</header>
+
+<main class="pagina cuenta-pagina">
+    <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
+    <?php if ($mensaje !== ""): ?><div class="mensaje-exito"><?= h($mensaje) ?></div><?php endif; ?>
+
+    <section class="panel-formulario perfil-panel">
+        <div class="perfil-cabecera">
+            <?php if (!empty($perfil["foto_perfil"])): ?>
+                <img class="foto-perfil" src="uploads/perfiles/<?= rawurlencode(basename($perfil["foto_perfil"])) ?>" alt="Foto de perfil">
+            <?php else: ?><div class="foto-perfil foto-perfil-vacia"><?= h(mb_strtoupper(mb_substr($perfil["usuario"],0,1))) ?></div><?php endif; ?>
+            <div><span class="etiqueta">Perfil de usuario</span><h2><?= h($perfil["nombre_completo"] ?: $perfil["usuario"]) ?></h2><p>@<?= h($perfil["usuario"]) ?></p></div>
+        </div>
+        <details class="perfil-detalles">
+            <summary>Modificar información del perfil</summary>
+            <form method="POST" enctype="multipart/form-data" class="form-contenido form-perfil">
+                <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
+                <input type="hidden" name="accion" value="actualizar_perfil">
+                <label for="telefono">Número de teléfono *</label>
+                <input id="telefono" name="telefono" type="tel" maxlength="30" required value="<?= h($perfil["telefono"]) ?>">
+                <label for="nombre_completo">Nombre completo</label>
+                <input id="nombre_completo" name="nombre_completo" maxlength="150" value="<?= h($perfil["nombre_completo"]) ?>">
+                <label for="foto_perfil">Cambiar foto de perfil</label>
+                <input id="foto_perfil" class="input-archivo" name="foto_perfil" type="file" accept="image/jpeg,image/png,image/webp">
+                <small>JPG, PNG o WEBP. Máximo 3 MB.</small>
+                <label for="correo">Correo electrónico</label>
+                <input id="correo" name="correo" type="email" maxlength="190" value="<?= h($perfil["correo"]) ?>">
+                <label for="direccion">Dirección particular</label>
+                <input id="direccion" name="direccion" maxlength="255" value="<?= h($perfil["direccion"]) ?>">
+                <div class="acciones-formulario"><button class="boton" type="submit">Guardar perfil</button></div>
+            </form>
+        </details>
+    </section>
+
+    <div class="cuenta-lista-cabecera">
+        <div><span class="etiqueta"><?= $esAdmin ? "Todos los autores" : "Tus publicaciones" ?></span><h2><?= $esAdmin ? "Gestión de contenidos" : "Mis contenidos" ?></h2></div>
+        <a class="boton" href="mi_cuenta.php?crear=1">+ Crear contenido</a>
+    </div>
+
+    <?php if ($mostrarFormulario): ?>
+        <section class="panel-formulario">
+            <div class="seccion-cabecera"><div><span class="etiqueta"><?= $contenidoEditar ? "Edición" : "Nueva publicación" ?></span><h2><?= $contenidoEditar ? "Modificar contenido" : "Crear contenido" ?></h2><p>Los contenidos que publiques serán visibles en el catálogo público.</p></div></div>
+            <form method="POST" enctype="multipart/form-data" class="form-contenido">
+                <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
+                <input type="hidden" name="accion" value="guardar_contenido">
+                <?php if ($contenidoEditar): ?><input type="hidden" name="contenido_id" value="<?= (int)$contenidoEditar["id"] ?>"><?php endif; ?>
+                <label for="titulo">Título</label>
+                <input id="titulo" name="titulo" maxlength="255" required value="<?= h($contenidoEditar["titulo"] ?? "") ?>">
+                <?php if ($contenidoEditar): ?>
+                    <label>Imágenes actuales</label>
+                    <?php if ($imagenesEditar): ?>
+                        <div class="imagenes-edicion">
+                            <?php foreach ($imagenesEditar as $imagen): ?>
+                                <label class="imagen-edicion" for="quitar-<?= (int)$imagen["id"] ?>">
+                                    <img src="uploads/<?= rawurlencode(basename($imagen["imagen"])) ?>" alt="">
+                                    <span><input id="quitar-<?= (int)$imagen["id"] ?>" type="checkbox" name="quitar_imagenes[]" value="<?= (int)$imagen["id"] ?>"> Quitar imagen</span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?><p class="ayuda-formulario">Este contenido no tiene imágenes actualmente.</p><?php endif; ?>
+                <?php endif; ?>
+                <label for="imagenes"><?= $contenidoEditar ? "Agregar imágenes" : "Imágenes" ?></label>
+                <input id="imagenes" class="input-archivo" type="file" name="imagenes[]" accept="image/jpeg,image/png,image/gif,image/webp" multiple <?= $contenidoEditar ? "" : "required" ?>>
+                <small>Hasta 15 imágenes en total. JPG, PNG, GIF o WEBP; máximo 8 MB por archivo.</small>
+                <label for="descripcion">Descripción</label>
+                <textarea id="descripcion" name="descripcion" rows="8" required><?= h($contenidoEditar["descripcion"] ?? "") ?></textarea>
+                <div class="acciones-formulario">
+                    <a class="boton boton-secundario" href="mi_cuenta.php">Cancelar</a>
+                    <button class="boton" type="submit">Guardar contenido</button>
+                </div>
+            </form>
+        </section>
+    <?php else: ?>
+        <?php if (!$contenidos): ?>
+            <section class="estado-vacio"><h2><?= $esAdmin ? "Todavía no hay contenidos" : "Todavía no has publicado contenidos" ?></h2><p>Cuando crees una publicación, podrás gestionarla desde aquí.</p><a class="boton" href="mi_cuenta.php?crear=1">Crear contenido</a></section>
+        <?php else: ?>
+            <div class="rejilla-contenidos">
+                <?php foreach ($contenidos as $item): ?>
+                    <div class="contenedor-tarjeta">
+                        <a class="tarjeta-contenido" href="index.php?id=<?= (int)$item["id"] ?>">
+                            <?php if ($item["portada"]): ?><img class="portada-tarjeta" src="uploads/<?= rawurlencode(basename($item["portada"])) ?>" alt="<?= h($item["titulo"]) ?>"><?php else: ?><div class="portada-sin-imagen">Sin imagen</div><?php endif; ?>
+                            <div class="tarjeta-cuerpo"><span class="etiqueta">Contenido #<?= (int)$item["id"] ?></span><h2><?= h($item["titulo"]) ?></h2><p><?= h(mb_strimwidth($item["descripcion"],0,130,"...","UTF-8")) ?></p><?php if ($esAdmin): ?><span class="tarjeta-pie">Autor: <?= h($item["autor"] ?? "Sin autor") ?></span><?php endif; ?></div>
+                        </a>
+                        <div class="acciones-tarjeta">
+                            <a class="boton boton-secundario" href="mi_cuenta.php?editar=<?= (int)$item["id"] ?>">Editar</a>
+                            <form method="POST" onsubmit="return confirm('¿Eliminar este contenido y sus imágenes? Esta acción no se puede deshacer.');">
+                                <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
+                                <input type="hidden" name="accion" value="eliminar_contenido">
+                                <input type="hidden" name="contenido_id" value="<?= (int)$item["id"] ?>">
+                                <button class="boton boton-peligro" type="submit">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
+</main>
+</body>
+</html>
