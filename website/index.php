@@ -71,7 +71,7 @@ try {
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head><body class="catalogo-body">
 <header class="header"><div class="header-principal">
- <h2><a class="marca" href="index.php"><span class="marca-texto"><span>Galantis Shop</span><small>Radel Lázaro Sarmiento Hernández</small></span></a></h2>
+ <h2><a class="marca" href="index.php"><span class="marca-texto"><span>Galantis Shop</span></span></a></h2>
  <nav class="header-usuario" aria-label="Navegación de usuario">
  <?php if($autenticado): ?>
   <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(inicialUsuario($_SESSION["usuario"]))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?= $esAdmin?"Administrador":"Miembro" ?></small></span></span></span>
@@ -140,4 +140,6 @@ try {
   <?php endforeach; ?></div>
  <?php endif; ?>
 <?php endif; ?>
-</main></body></html>
+</main>
+<footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer>
+</body></html>
