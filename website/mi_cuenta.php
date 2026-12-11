@@ -271,7 +271,7 @@ if ($esAdmin) {
     );
 } else {
     $q = $conexion->prepare(
-        "SELECT c.id,c.titulo,c.descripcion,c.fecha_actualizacion,u.usuario AS autor,
+        "SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor,
                 (SELECT imagen FROM contenido_imagenes WHERE contenido_id=c.id ORDER BY id LIMIT 1) AS portada
          FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id
          WHERE c.usuario_id=? ORDER BY c.id DESC"
