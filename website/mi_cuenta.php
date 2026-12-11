@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once "conexion.php";
+require_once "imagen_utils.php";
 
 if (!isset($_SESSION["usuario_id"], $_SESSION["usuario"])) {
     header("Location: login.php");
@@ -47,7 +48,7 @@ function obtenerArchivosImagen($campo, &$error, $maximo = 15) {
             $error = "Las imágenes deben ser JPG, PNG, GIF o WEBP y no superar 8 MB cada una.";
             break;
         }
-        $resultado[] = ["temporal"=>$temporal, "nombre"=>bin2hex(random_bytes(16)).".".$tipos[$mime]];
+        $resultado[] = ["temporal"=>$temporal, "nombre"=>bin2hex(random_bytes(16)).".".$tipos[$mime], "mime"=>$mime];
     }
     finfo_close($finfo);
     if (count($resultado) > $maximo) $error = "Puedes seleccionar como máximo ".$maximo." imágenes nuevas.";
@@ -58,7 +59,8 @@ function guardarArchivosImagen($archivos) {
     $guardados = [];
     foreach ($archivos as $archivo) {
         $ruta = __DIR__ . "/uploads/" . $archivo["nombre"];
-        if (!move_uploaded_file($archivo["temporal"], $ruta)) {
+        if (!optimizarImagen($archivo["temporal"], $ruta, $archivo["mime"])
+            && !move_uploaded_file($archivo["temporal"], $ruta)) {
             throw new RuntimeException("No se pudo guardar una imagen en uploads.");
         }
         $guardados[] = $archivo["nombre"];
@@ -120,7 +122,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $dir = __DIR__ . "/uploads/perfiles";
                     if (!is_dir($dir)) mkdir($dir, 0755, true);
                     $nuevo = bin2hex(random_bytes(16)).".".$tipos[$mime];
-                    if (move_uploaded_file($f["tmp_name"], $dir."/".$nuevo)) {
+                    $rutaNueva = $dir."/".$nuevo;
+                    if (optimizarImagen($f["tmp_name"], $rutaNueva, $mime) || move_uploaded_file($f["tmp_name"], $rutaNueva)) {
                         if ($foto && is_file($dir."/".basename($foto))) unlink($dir."/".basename($foto));
                         $foto = $nuevo;
                     } else {
