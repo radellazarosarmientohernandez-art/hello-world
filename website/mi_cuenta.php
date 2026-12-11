@@ -325,9 +325,11 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
 </header>
 
 <main class="pagina cuenta-pagina">
+    <nav class="pestanas-mensajes pestanas-cuenta" aria-label="Secciones de Mi cuenta"><a class="pestana-mensajes <?= empty($_GET["actividad"]) ? "activa" : "" ?>" href="mi_cuenta.php">Mis productos y perfil</a><a class="pestana-mensajes <?= !empty($_GET["actividad"]) ? "activa" : "" ?>" href="mi_cuenta.php?actividad=1&tab=conversaciones">Mensajes y notificaciones</a></nav>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <?php if ($mensaje !== ""): ?><div class="mensaje-exito"><?= h($mensaje) ?></div><?php endif; ?>
 
+    <?php if (empty($_GET["actividad"])): ?>
     <section class="panel-formulario perfil-panel">
         <div class="perfil-cabecera">
             <?php if (!empty($perfil["foto_perfil"])): ?>
@@ -428,6 +430,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
             </div>
         <?php endif; ?>
     <?php endif; ?>
+    <?php else: $integrado = true; require __DIR__ . "/mensajes.php"; endif; ?>
 </main>
 <footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer>
 </body>
