@@ -287,13 +287,13 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
 <title>Mi cuenta - Mi sitio web</title>
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
-<body style="background-image:url('uploads/fondo.jpg');background-position:center;background-repeat:no-repeat;background-size:cover;background-attachment:fixed;">
+<body class="cuenta-body">
 <header class="header">
     <div class="header-principal">
         <h2><a class="marca" href="index.php">Mi sitio web</a></h2>
         <nav class="header-usuario">
             <a class="boton boton-cabecera boton-cabecera-secundario" href="index.php">Ver catálogo</a>
-            <span><?= h($_SESSION["usuario"]) ?></span>
+            <span class="usuario-sesion"><span class="usuario-avatar"><?= h(mb_strtoupper(mb_substr($_SESSION["usuario"], 0, 1))) ?></span><?= h($_SESSION["usuario"]) ?></span>
             <span class="rol-usuario"><?= $esAdmin ? "Administrador" : "Miembro" ?></span>
             <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
         </nav>
@@ -382,7 +382,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
         </section>
     <?php else: ?>
         <?php if (!$contenidos): ?>
-            <section class="estado-vacio"><h2><?= $esAdmin ? "Todavía no hay contenidos" : "Todavía no has publicado contenidos" ?></h2><p>Cuando crees una publicación, podrás gestionarla desde aquí.</p><a class="boton" href="mi_cuenta.php?crear=1">Crear contenido</a></section>
+            <section class="estado-vacio"><div class="vacio-icono" aria-hidden="true">＋</div><h2><?= $esAdmin ? "Todavía no hay contenidos" : "Todavía no has publicado contenidos" ?></h2><p>Cuando publiques tu primer contenido, aparecerá aquí para que puedas editarlo o eliminarlo.</p></section>
         <?php else: ?>
             <div class="rejilla-contenidos">
                 <?php foreach ($contenidos as $item): ?>
