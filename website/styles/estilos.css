@@ -885,3 +885,28 @@ strong, b,
         font-size: 12px;
     }
 }
+
+
+/* Identidad del sitio: Nexo */
+.header .marca-texto {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    line-height: 1.1;
+}
+.header .marca-texto > span {
+    color: #fff;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.35px;
+}
+.header .marca-texto small {
+    color: rgba(226,244,236,.78);
+    font-size: 9px;
+    font-weight: 400;
+    letter-spacing: .35px;
+}
+@media (max-width: 760px) {
+    .header .marca-texto { align-items: center; }
+}
