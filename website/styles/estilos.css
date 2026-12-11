@@ -1489,3 +1489,94 @@ strong, b,
     outline: 3px solid rgba(37, 99, 168, .32);
     outline-offset: 3px;
 }
+
+
+/* Armonización de fondos: gama azul fría coordinada con la fotografía del encabezado */
+:root {
+    --paper: #eaf1fa;
+    --surface: #f7faff;
+    --line: #d3e0ef;
+    --mint: #e2edfa;
+    --shadow: 0 18px 46px rgba(31, 65, 105, .09);
+}
+html, body {
+    background-color: #eaf1fa;
+}
+body {
+    background-image: linear-gradient(180deg, #e8f0fa 0%, #edf3fb 48%, #e5eef9 100%);
+    background-attachment: fixed;
+}
+.pagina,
+.cuenta-pagina {
+    color: var(--ink);
+}
+.contenedor-tarjeta .tarjeta-contenido,
+.detalle-contenido,
+.estado-vacio,
+.panel-formulario,
+.panel-interaccion,
+.panel-notificaciones {
+    background-color: #f7faff;
+    border-color: #d3e0ef;
+    box-shadow: 0 10px 28px rgba(31, 65, 105, .055);
+}
+.tarjeta-pie,
+.acciones-tarjeta,
+.acciones-contenido {
+    background-color: #edf3fb;
+    border-color: #d6e2f0;
+}
+.filtros-catalogo,
+.busqueda-lateral .panel-filtros,
+.tabla-usuarios th {
+    background-color: #f1f6fd;
+    border-color: #d3e0ef;
+}
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select,
+.form-contenido .input-archivo,
+.imagen-edicion {
+    background-color: #f5f8fe;
+    border-color: #cfdeef;
+}
+.lista-mensajes,
+.contacto-mensaje,
+.comentarios-vacios,
+.notificacion-item,
+.panel-notificaciones .notificacion-item {
+    background-color: #edf3fb;
+    border-color: #d4e1f0;
+}
+.burbuja-mensaje {
+    background-color: #f9fbff;
+    border-color: #d5e1ef;
+}
+.burbuja-mensaje.propio,
+.pestanas-mensajes,
+.pestanas-cuenta {
+    background-color: #e1ecf9;
+    border-color: #cbdced;
+}
+.contacto-sin-chat {
+    background-color: #edf3fb;
+    border-color: #cbdced;
+}
+.separador-formulario,
+.perfil-detalles,
+.comentario,
+.tabla-usuarios td {
+    border-color: #d6e2f0;
+}
+.site-footer {
+    background-color: #dce8f5;
+    border-top-color: #c7d8eb;
+    color: #36516f;
+}
+.login-body {
+    background-color: #102d4a;
+    background-image: linear-gradient(135deg, #102d4a 0%, #1d456d 55%, #315f88 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+    body { background-attachment: scroll; }
+}
