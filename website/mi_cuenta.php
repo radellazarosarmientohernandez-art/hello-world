@@ -199,7 +199,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if (!in_array($qid, $idsValidos, true)) { $error = "La selección de imágenes no es válida."; break; }
         }
         $restantes = count($actuales) - count($quitar);
-        if ($error === "" && $restantes + count($archivos) > 15) $error = "Un contenido puede tener como máximo 15 imágenes.";
+        if ($error === "" && $restantes + count($archivos) > 15) $error = "Un producto puede tener como máximo 15 imágenes.";
         if ($error === "" && !$esEdicion && count($archivos) === 0) $error = "Selecciona al menos una imagen.";
 
         if ($error === "") {
@@ -239,14 +239,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     if (is_file($ruta)) unlink($ruta);
                 }
                 error_log($e->getMessage());
-                $error = "No se pudo guardar el contenido. Comprueba los permisos de uploads.";
+                $error = "No se pudo guardar el producto. Comprueba los permisos de uploads.";
             }
         }
     }
 }
 
-if (isset($_GET["eliminado"])) $mensaje = "El contenido se eliminó correctamente.";
-if (isset($_GET["guardado"])) $mensaje = "El contenido se guardó correctamente.";
+if (isset($_GET["eliminado"])) $mensaje = "El producto se eliminó correctamente.";
+if (isset($_GET["guardado"])) $mensaje = "El producto se guardó correctamente.";
 if (isset($_GET["bienvenida"])) $mensaje = "Tu cuenta se creó correctamente. ¡Bienvenido!";
 
 $idEditarGet = filter_input(INPUT_GET, "editar", FILTER_VALIDATE_INT);
@@ -339,7 +339,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
             </form>
         </details>
         <?php if ($esAdmin): ?>
-            <form method="POST" action="optimizar_imagenes.php" onsubmit="return confirm('Se optimizarán las imágenes de todos los contenidos. Los nombres y las referencias se conservarán. ¿Continuar?');" class="acciones-formulario">
+            <form method="POST" action="optimizar_imagenes.php" onsubmit="return confirm('Se optimizarán las imágenes de todos los productos. Los nombres y las referencias se conservarán. ¿Continuar?');" class="acciones-formulario">
                 <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
                 <button class="boton boton-secundario" type="submit">Optimizar imágenes existentes</button>
                 <small>Reduce el peso de las imágenes grandes sin cambiar sus nombres.</small>
@@ -374,7 +374,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
                                 </label>
                             <?php endforeach; ?>
                         </div>
-                    <?php else: ?><p class="ayuda-formulario">Este contenido no tiene imágenes actualmente.</p><?php endif; ?>
+                    <?php else: ?><p class="ayuda-formulario">Este producto no tiene imágenes actualmente.</p><?php endif; ?>
                 <?php endif; ?>
                 <label for="imagenes"><?= $contenidoEditar ? "Agregar imágenes" : "Imágenes" ?></label>
                 <input id="imagenes" class="input-archivo" type="file" name="imagenes[]" accept="image/jpeg,image/png,image/gif,image/webp" multiple <?= $contenidoEditar ? "" : "required" ?>>
@@ -389,7 +389,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
         </section>
     <?php else: ?>
         <?php if (!$contenidos): ?>
-            <section class="estado-vacio"><div class="vacio-icono" aria-hidden="true">＋</div><h2><?= $esAdmin ? "Todavía no hay contenidos" : "Todavía no has publicado contenidos" ?></h2><p>Cuando publiques tu primer contenido, aparecerá aquí para que puedas editarlo o eliminarlo.</p></section>
+            <section class="estado-vacio"><div class="vacio-icono" aria-hidden="true">＋</div><h2><?= $esAdmin ? "Todavía no hay productos" : "Todavía no has publicado contenidos" ?></h2><p>Cuando publiques tu primer producto, aparecerá aquí para que puedas editarlo o eliminarlo.</p></section>
         <?php else: ?>
             <div class="rejilla-contenidos">
                 <?php foreach ($contenidos as $item): ?>
