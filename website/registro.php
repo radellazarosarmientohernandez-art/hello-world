@@ -123,31 +123,50 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <form method="POST" enctype="multipart/form-data" class="form-cuenta">
         <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
-        <label for="usuario">Usuario <span class="campo-obligatorio">Obligatorio</span></label>
-        <input id="usuario" name="usuario" type="text" maxlength="50" pattern="[a-z0-9._-]{3,50}" autocomplete="username" required value="<?= h($usuario) ?>">
-        <small>En minúsculas, sin acentos ni espacios. Se permiten números, punto, guion y guion bajo.</small>
 
-        <label for="password">Contraseña <span class="campo-obligatorio">Obligatoria</span></label>
-        <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+        <div class="campo-registro">
+            <label for="usuario">Nombre de usuario <span class="campo-obligatorio">Obligatorio</span></label>
+            <input id="usuario" name="usuario" type="text" maxlength="50" pattern="[a-z0-9._-]{3,50}" autocomplete="username" required value="<?= h($usuario) ?>" placeholder="Ej. usuario123">
+            <small>En minúsculas, sin acentos ni espacios. Se permiten números, punto, guion y guion bajo.</small>
+        </div>
 
-        <label for="telefono">Número de teléfono <span class="campo-obligatorio">Obligatorio</span></label>
-        <input id="telefono" name="telefono" type="tel" maxlength="30" autocomplete="tel" required value="<?= h($telefono) ?>">
+        <div class="campo-registro">
+            <label for="password">Contraseña <span class="campo-obligatorio">Obligatoria</span></label>
+            <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo 8 caracteres">
+            <small>Utiliza al menos 8 caracteres.</small>
+        </div>
 
-        <div class="separador-formulario">Datos opcionales</div>
-        <label for="nombre_completo">Nombre completo</label>
-        <input id="nombre_completo" name="nombre_completo" type="text" maxlength="150" autocomplete="name" value="<?= h($nombre) ?>">
+        <div class="campo-registro">
+            <label for="telefono">Número de teléfono <span class="campo-obligatorio">Obligatorio</span></label>
+            <input id="telefono" name="telefono" type="tel" maxlength="30" autocomplete="tel" required value="<?= h($telefono) ?>" placeholder="Tu número de contacto">
+        </div>
 
-        <label for="foto_perfil">Foto de perfil</label>
-        <input id="foto_perfil" class="input-archivo" name="foto_perfil" type="file" accept="image/jpeg,image/png,image/webp">
-        <small>JPG, PNG o WEBP. Máximo 3 MB.</small>
+        <div class="separador-formulario">Información adicional <span>Opcional</span></div>
 
-        <label for="correo">Correo electrónico</label>
-        <input id="correo" name="correo" type="email" maxlength="190" autocomplete="email" value="<?= h($correo) ?>">
+        <div class="campo-registro">
+            <label for="nombre_completo">Nombre completo</label>
+            <input id="nombre_completo" name="nombre_completo" type="text" maxlength="150" autocomplete="name" value="<?= h($nombre) ?>" placeholder="Nombre y apellidos">
+        </div>
 
-        <label for="direccion">Dirección particular</label>
-        <input id="direccion" name="direccion" type="text" maxlength="255" autocomplete="street-address" value="<?= h($direccion) ?>">
+        <div class="campo-registro">
+            <label for="correo">Correo electrónico</label>
+            <input id="correo" name="correo" type="email" maxlength="190" autocomplete="email" value="<?= h($correo) ?>" placeholder="correo@ejemplo.com">
+        </div>
 
-        <button type="submit">Registrarme</button>
+        <div class="campo-registro campo-registro-ancho">
+            <label for="direccion">Dirección particular</label>
+            <input id="direccion" name="direccion" type="text" maxlength="255" autocomplete="street-address" value="<?= h($direccion) ?>" placeholder="Dirección (opcional)">
+        </div>
+
+        <div class="campo-registro campo-registro-ancho">
+            <label for="foto_perfil">Foto de perfil</label>
+            <input id="foto_perfil" class="input-archivo" name="foto_perfil" type="file" accept="image/jpeg,image/png,image/webp">
+            <small>Formatos admitidos: JPG, PNG o WEBP. Tamaño máximo: 3 MB.</small>
+        </div>
+
+        <div class="campo-registro campo-registro-ancho">
+            <button type="submit">Crear mi cuenta</button>
+        </div>
     </form>
     <p class="texto-alternativo">¿Ya tienes cuenta? <a href="login.php">Inicia sesión</a>.</p>
 </section>
