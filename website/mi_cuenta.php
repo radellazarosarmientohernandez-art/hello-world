@@ -299,6 +299,12 @@ if ($esAdmin) {
 $contenidos = $q->fetchAll(PDO::FETCH_ASSOC);
 
 $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
+
+$tabCuenta = $_GET["tab"] ?? (isset($_GET["actividad"]) ? ($_GET["tab"] ?? "mensajes") : ((isset($_GET["crear"]) || $contenidoEditar) ? "productos" : "perfil"));
+if ($tabCuenta === "conversaciones") $tabCuenta = "mensajes";
+if ($tabCuenta === "mis_intereses") $tabCuenta = "productos_interes";
+if (!in_array($tabCuenta, ["perfil", "productos", "notificaciones", "mensajes", "productos_interes"], true)) $tabCuenta = "perfil";
+$tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -315,7 +321,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
         <nav class="header-usuario">
             <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?= h(inicialUsuario($_SESSION["usuario"])) ?></span><span><strong><?= h($_SESSION["usuario"]) ?></strong><small><?= $esAdmin ? "Administrador" : "Miembro" ?></small></span></span></span>
             <a class="boton boton-cabecera boton-cabecera-secundario" href="index.php">Ver catálogo</a>
-            <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mi_cuenta.php?actividad=1&tab=conversaciones"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if ($mensajesNoLeidos > 0): ?><span class="contador-notificaciones"><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
+            <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mi_cuenta.php?tab=mensajes"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if ($mensajesNoLeidos > 0): ?><span class="contador-notificaciones"><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
             <?php if ($esAdmin): ?><a class="boton boton-cabecera boton-cabecera-secundario" href="admin_usuarios.php">Usuarios</a><?php endif; ?>
             <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
         </nav>
@@ -326,16 +332,17 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
 </header>
 
 <main class="pagina cuenta-pagina">
-    <nav class="pestanas-mensajes pestanas-cuenta" aria-label="Administración de Mi cuenta">
-        <a class="pestana-mensajes <?= empty($_GET["actividad"]) ? "activa" : "" ?>" href="mi_cuenta.php">Perfil y productos</a>
-        <a class="pestana-mensajes <?= !empty($_GET["actividad"]) && ($_GET["tab"] ?? "conversaciones") === "conversaciones" ? "activa" : "" ?>" href="mi_cuenta.php?actividad=1&tab=conversaciones">Mensajes<?php if ($mensajesNoLeidos > 0): ?><span><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
-        <a class="pestana-mensajes <?= !empty($_GET["actividad"]) && ($_GET["tab"] ?? "") === "notificaciones" ? "activa" : "" ?>" href="mi_cuenta.php?actividad=1&tab=notificaciones">Notificaciones</a>
-        <a class="pestana-mensajes <?= !empty($_GET["actividad"]) && in_array(($_GET["tab"] ?? ""), ["productos_interes", "mis_intereses"], true) ? "activa" : "" ?>" href="mi_cuenta.php?actividad=1&tab=productos_interes">Productos de interés</a>
+    <nav class="pestanas-mensajes pestanas-cuenta" aria-label="Secciones de Mi cuenta">
+        <a class="pestana-mensajes <?= $tabCuenta === "perfil" ? "activa" : "" ?>" href="mi_cuenta.php?tab=perfil">Perfil</a>
+        <a class="pestana-mensajes <?= $tabCuenta === "productos" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos">Productos</a>
+        <a class="pestana-mensajes <?= $tabCuenta === "notificaciones" ? "activa" : "" ?>" href="mi_cuenta.php?tab=notificaciones">Notificaciones</a>
+        <a class="pestana-mensajes <?= $tabCuenta === "mensajes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=mensajes">Mensajes<?php if ($mensajesNoLeidos > 0): ?><span><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
+        <a class="pestana-mensajes <?= $tabCuenta === "productos_interes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos_interes">Productos de interés</a>
     </nav>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <?php if ($mensaje !== ""): ?><div class="mensaje-exito"><?= h($mensaje) ?></div><?php endif; ?>
 
-    <?php if (empty($_GET["actividad"])): ?>
+    <?php if ($tabCuenta === "perfil"): ?>
     <section class="panel-formulario perfil-panel">
         <div class="perfil-cabecera">
             <?php if (!empty($perfil["foto_perfil"])): ?>
@@ -370,10 +377,11 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
             </form>
         <?php endif; ?>
     </section>
+    <?php elseif ($tabCuenta === "productos"): ?>
 
     <div class="cuenta-lista-cabecera">
         <div><span class="etiqueta"><?= $esAdmin ? "Todos los vendedores" : "Tus productos" ?></span><h2><?= $esAdmin ? "Gestión de productos" : "Mis productos" ?></h2></div>
-        <a class="boton" href="mi_cuenta.php?crear=1">+ Publicar producto</a>
+        <a class="boton" href="mi_cuenta.php?tab=productos&crear=1">+ Publicar producto</a>
     </div>
 
     <?php if ($mostrarFormulario): ?>
@@ -406,7 +414,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
                 <label for="descripcion">Descripción</label>
                 <textarea id="descripcion" name="descripcion" rows="8" required><?= h($contenidoEditar["descripcion"] ?? "") ?></textarea>
                 <div class="acciones-formulario">
-                    <a class="boton boton-secundario" href="mi_cuenta.php">Cancelar</a>
+                    <a class="boton boton-secundario" href="mi_cuenta.php?tab=productos">Cancelar</a>
                     <button class="boton" type="submit">Guardar producto</button>
                 </div>
             </form>
@@ -423,7 +431,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
                             <div class="tarjeta-cuerpo"><h2><?= h($item["titulo"]) ?></h2><strong class="precio-producto"><?= number_format((float)$item["precio"],2,",",".") ?></strong><?php if ($esAdmin): ?><span class="tarjeta-pie">Vendedor: <?= h($item["autor"] ?? "Sin vendedor") ?></span><?php endif; ?></div>
                         </a>
                         <div class="acciones-tarjeta">
-                            <a class="boton boton-secundario" href="mi_cuenta.php?editar=<?= (int)$item["id"] ?>">Editar</a>
+                            <a class="boton boton-secundario" href="mi_cuenta.php?tab=productos&editar=<?= (int)$item["id"] ?>">Editar</a>
                             <form method="POST" onsubmit="return confirm('¿Eliminar este contenido y sus imágenes? Esta acción no se puede deshacer.');">
                                 <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
                                 <input type="hidden" name="accion" value="eliminar_contenido">
@@ -436,7 +444,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
             </div>
         <?php endif; ?>
     <?php endif; ?>
-    <?php else: $integrado = true; require __DIR__ . "/mensajes.php"; endif; ?>
+    <?php else: $integrado = true; $_GET["tab"] = $tabActividad; require __DIR__ . "/cuenta_actividad.php"; endif; ?>
 </main>
 <footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer>
 </body>
