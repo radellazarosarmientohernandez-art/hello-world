@@ -735,3 +735,26 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
  .busqueda-lateral .panel-filtros{position:static;width:100%;border-radius:0 0 9px 9px}
  .busqueda-lateral .filtros-busqueda,.busqueda-lateral .filtros-opciones{grid-template-columns:1fr}
 }
+
+
+/* Peso tipográfico moderado en botones y controles de búsqueda */
+button,
+.boton,
+.header .boton-cabecera,
+.header .logout {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.busqueda-lateral > summary {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.busqueda-lateral .filtro-campo > span {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0;
+}
