@@ -1642,3 +1642,20 @@ select,
     .header .logout{min-height:35px;padding:0 10px}
     .header > .catalogo-titulo{font-size:30px}
 }
+
+
+/* Indicador público de interés en la ficha del producto */
+.contador-interes-producto{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    width:fit-content;
+    margin:9px 0 0;
+    padding:6px 11px;
+    color:#244f7d;
+    background:#e5effb;
+    border:1px solid #cbdced;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:600;
+}
