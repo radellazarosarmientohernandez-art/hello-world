@@ -68,7 +68,7 @@ try {
 <html lang="es"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $producto ? h($producto["titulo"]) : "Catálogo de productos" ?> - Mi sitio web</title>
-<link rel="stylesheet" href="styles/estilos.css?v=6">
+<link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head><body class="catalogo-body">
 <header class="header"><div class="header-principal">
  <h2><a class="marca" href="index.php"><?= $autenticado ? "¡Bienvenido, ".h($_SESSION["usuario"])."!" : "Mi sitio web" ?></a></h2>
