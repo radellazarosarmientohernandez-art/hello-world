@@ -82,6 +82,7 @@ $mensajeAccion = "";
 $errorAccion = "";
 $comentarios = [];
 $yaInteresado = false;
+$personasInteresadas = [];
 
 if ($producto && $_SERVER["REQUEST_METHOD"] === "POST") {
     if (!hash_equals($csrf, $_POST["csrf_token"] ?? "")) {
@@ -156,6 +157,11 @@ if ($producto) {
             $st->execute([(int)$producto["id"], (int)$_SESSION["usuario_id"]]);
             $yaInteresado = (bool)$st->fetchColumn();
         }
+        if ($autenticado && (int)$producto["usuario_id"] === (int)$_SESSION["usuario_id"]) {
+            $st = $conexion->prepare("SELECT u.usuario, i.fecha FROM intereses i JOIN usuarios u ON u.id=i.usuario_id WHERE i.producto_id=? AND i.vendedor_id=? ORDER BY i.fecha DESC");
+            $st->execute([(int)$producto["id"], (int)$_SESSION["usuario_id"]]);
+            $personasInteresadas = $st->fetchAll(PDO::FETCH_ASSOC);
+        }
     } catch (Throwable $e) {
         error_log("Error al cargar comentarios/intereses: ".$e->getMessage());
         $errorAccion = "Algunas funciones todavía no están disponibles. Comprueba que hayas ejecutado la migración de la base de datos.";
@@ -220,6 +226,16 @@ if ($producto) {
   <?php elseif(!$autenticado): ?><a class="boton" href="login.php?return=<?=rawurlencode("index.php?id=".(int)$producto["id"]."#interes")?>">Inicia sesión para indicar interés</a><?php else: ?><span class="estado-interes">Este es tu producto</span><?php endif; ?>
   </div>
  </section>
+ <?php if($autenticado && (int)$producto["usuario_id"] === (int)$_SESSION["usuario_id"]): ?>
+ <section class="panel-interaccion panel-personas-interesadas" id="personas-interesadas">
+  <h2>Personas interesadas en tu producto</h2>
+  <p>Esta lista solo es visible para ti, como vendedor de este producto.</p>
+  <?php if(!$personasInteresadas): ?><p class="comentarios-vacios">Todavía no hay personas interesadas en este producto.</p>
+  <?php else: ?><div class="lista-notificaciones"><?php foreach($personasInteresadas as $personaInteresada): ?>
+   <article class="notificacion-item"><div class="notificacion-meta"><strong><?=h($personaInteresada["usuario"])?></strong><time><?=h($personaInteresada["fecha"])?></time></div></article>
+  <?php endforeach; ?></div><?php endif; ?>
+ </section>
+ <?php endif; ?>
  <section class="panel-interaccion" id="contactar">
   <h2>Contactar con el vendedor</h2>
   <p>Envíale una consulta sobre este producto. Puedes dejar un dato de contacto si deseas recibir una respuesta.</p>
