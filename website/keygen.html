@@ -1,83 +1,61 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Generador de Contraseñas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c3a">
+  <title>Generador de contraseñas - Mi sitio web</title>
   <style>
-    @font-face {
-      font-family: 'Playfair Display';
-      src: url('fonts/Playfair Display.woff2') format('woff2');
-    }
-
-    @font-face {
-      font-family: 'Raleway';
-      src: url('fonts/Raleway.woff2') format('woff2');
-    }
-
+    @font-face { font-family: 'Playfair Display'; src: url('fonts/Playfair Display.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: 'Raleway'; src: url('fonts/Raleway.woff2') format('woff2'); font-display: swap; }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Playfair Display', serif;
-      background-color: #1c1c1c;
-      color: #f5e6c8;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      background-image: radial-gradient(circle at top left, #3e2723, transparent),
-                        radial-gradient(circle at bottom right, #ff6f00, transparent);
+      min-height: 100vh; margin: 0; padding: 28px 18px;
+      display: grid; place-items: center;
+      color: #172b3a; font-family: 'Raleway', sans-serif;
+      background: linear-gradient(120deg, rgba(9,34,39,.88), rgba(17,76,65,.64)), url('uploads/fondo.jpg') center/cover fixed;
     }
-
-    h2 {
-      font-size: 32px;
-      margin-bottom: 20px;
-      color: #ffcc80;
-      text-shadow: 1px 1px 2px #000;
+    .generador {
+      width: min(100%, 510px); padding: clamp(28px, 6vw, 48px);
+      background: #fff; border-top: 5px solid #e8795b; border-radius: 5px;
+      box-shadow: 0 28px 90px rgba(0,0,0,.24); text-align: center;
     }
-
+    .marca {
+      display: inline-flex; margin-bottom: 30px; align-items: center; gap: 9px;
+      color: #187b68; font-size: 11px; font-weight: 900; letter-spacing: 1px;
+      text-decoration: none; text-transform: uppercase;
+    }
+    .marca::before { content: '✳'; display: grid; width: 30px; height: 30px; place-items: center; color: #123c3a; background: #dff2eb; border-radius: 9px; font-size: 18px; }
+    .icono { display: grid; width: 62px; height: 62px; margin: 0 auto 18px; place-items: center; color: #187b68; background: #dff2eb; border-radius: 17px; font-size: 30px; }
+    h1 { margin: 0; color: #172b3a; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(27px, 5vw, 36px); font-weight: 500; }
+    .intro { margin: 12px 0 28px; color: #667887; font-size: 13px; line-height: 1.7; }
     button {
-      padding: 12px 28px;
-      font-size: 18px;
-      background-color: #ff8f00;
-      color: #1c1c1c;
-      border: none;
-      border-radius: 30px;
-      cursor: pointer;
-      font-family: 'Raleway', sans-serif;
-      transition: background-color 0.3s ease;
+      width: 100%; min-height: 48px; padding: 13px 20px;
+      color: #fff; background: #187b68; border: 1px solid #187b68;
+      border-radius: 4px; cursor: pointer; font: 800 13px 'Raleway', sans-serif;
+      transition: background .2s ease, transform .2s ease;
     }
-
-    button:hover {
-      background-color: #ffa000;
-    }
-
+    button:hover { background: #105b50; transform: translateY(-1px); }
     #password {
-      margin-top: 30px;
-      font-size: 24px;
-      background-color: #2e2e2e;
-      padding: 15px 25px;
-      border-radius: 12px;
-      box-shadow: 0 0 10px rgba(255, 140, 0, 0.4);
-      font-family: 'Raleway', sans-serif;
+      margin-top: 18px; padding: 18px 14px; overflow-wrap: anywhere;
+      color: #173c34; background: #f0f6f2; border: 1px solid #dce9e1;
+      border-radius: 4px; font: 800 20px 'Raleway', sans-serif; letter-spacing: 1px;
     }
-
-    #mensaje {
-      margin-top: 15px;
-      font-size: 16px;
-      color: #ffcc80;
-      font-weight: bold;
-      visibility: hidden;
-      font-family: 'Raleway', sans-serif;
-    }
+    #mensaje { min-height: 20px; margin: 14px 0 0; color: #187b68; font-size: 12px; font-weight: 800; visibility: hidden; }
+    .nota { margin: 25px 0 0; padding-top: 18px; color: #82918c; border-top: 1px solid #e7eeea; font-size: 10px; line-height: 1.6; }
   </style>
 </head>
 <body>
-
-  <h2>🌙 Generador de Contraseñas Seguras</h2>
-  <button onclick="generar()">Generar Contraseña</button>
-  <div id="password">********</div>
-  <div id="mensaje">Contraseña copiada al portapapeles</div>
-
+  <main class="generador">
+    <a class="marca" href="index.php">Mi sitio web</a>
+    <div class="icono" aria-hidden="true">⌘</div>
+    <h1>Generador de contraseñas</h1>
+    <p class="intro">Crea una contraseña aleatoria para utilizar en tus cuentas.</p>
+    <button type="button" onclick="generar()">✦ &nbsp; Generar contraseña</button>
+    <div id="password" aria-live="polite">•••••••••</div>
+    <div id="mensaje" role="status">Contraseña copiada al portapapeles</div>
+    <p class="nota">La contraseña se genera en esta página y se copia al portapapeles.</p>
+  </main>
   <script>
     function generar() {
       const letrasMayus = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -106,9 +84,7 @@
       }
 
       simbolosUsados.sort(() => Math.random() - 0.5);
-
       password += cuerpo.join('') + simbolosUsados.join('');
-
       document.getElementById('password').textContent = password;
 
       const textarea = document.createElement('textarea');
@@ -117,10 +93,8 @@
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-
       document.getElementById('mensaje').style.visibility = 'visible';
     }
   </script>
-
 </body>
 </html>
