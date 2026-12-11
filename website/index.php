@@ -108,9 +108,9 @@ try {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $contenido ? h($contenido["titulo"]) : "Catálogo de contenidos" ?> - Mi sitio web</title>
-<link rel="stylesheet" href="styles/estilos.css">
+<link rel="stylesheet" href="styles/estilos.css?v=2">
 </head>
-<body style="background-image: url('uploads/fondo.jpg'); background-position: center center; background-repeat: no-repeat; background-size: cover; background-attachment: fixed;">
+<body class="catalogo-body">
 <header class="header">
     <div class="header-principal">
         <h2><a class="marca" href="index.php">Mi sitio web</a></h2>
