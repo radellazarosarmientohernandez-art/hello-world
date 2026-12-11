@@ -646,3 +646,23 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .cabecera-conversacion form{margin:0}
 .form-enviar-mensaje .boton-eliminar-chat,.boton-eliminar-chat{width:auto;min-height:36px;margin:0;padding:8px 12px;font-size:10px}
 @media(max-width:600px){.cabecera-conversacion{align-items:stretch}.cabecera-conversacion .boton-eliminar-chat{width:100%}}
+
+
+/* Ajuste de separación visual: identidad y contadores de mensajes */
+.sesion-identidad .usuario-sesion>span:last-child{gap:5px}
+.sesion-identidad .usuario-sesion strong{display:block}
+.sesion-identidad .usuario-sesion small{display:block;margin-top:2px}
+.header .boton-mensajes{display:inline-flex;align-items:center;gap:8px}
+.header .boton-mensajes .contador-notificaciones{
+ display:inline-flex;flex:0 0 auto;min-width:21px;height:21px;margin:0 0 0 3px;
+ padding:0 6px;align-items:center;justify-content:center;
+ color:#fff;background:#e65e50;border:1px solid rgba(255,255,255,.85);
+ border-radius:999px;font-size:10px;font-weight:900;line-height:1
+}
+.contacto-mensaje{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.contacto-mensaje .contador-contacto{
+ display:inline-flex;flex:0 0 auto;min-width:22px;height:22px;margin-left:12px;
+ padding:0 6px;align-items:center;justify-content:center;
+ color:#fff;background:#e65e50;border:1px solid #fff;border-radius:999px;
+ font-size:10px;font-weight:900;line-height:1
+}
