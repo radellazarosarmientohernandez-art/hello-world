@@ -333,6 +333,13 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
                 <div class="acciones-formulario"><button class="boton" type="submit">Guardar perfil</button></div>
             </form>
         </details>
+        <?php if ($esAdmin): ?>
+            <form method="POST" action="optimizar_imagenes.php" onsubmit="return confirm('Se optimizarán las imágenes de todos los contenidos. Los nombres y las referencias se conservarán. ¿Continuar?');" class="acciones-formulario">
+                <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
+                <button class="boton boton-secundario" type="submit">Optimizar imágenes existentes</button>
+                <small>Reduce el peso de las imágenes grandes sin cambiar sus nombres.</small>
+            </form>
+        <?php endif; ?>
     </section>
 
     <div class="cuenta-lista-cabecera">
