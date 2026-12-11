@@ -122,6 +122,16 @@ if ($producto && $_SERVER["REQUEST_METHOD"] === "POST") {
             header("Location: index.php?id=".(int)$producto["id"]."#interes");
             exit;
         }
+    } elseif ($accion === "quitar_interes") {
+        if (!$autenticado) {
+            $destino = "index.php?id=".(int)$producto["id"]."#interes";
+            header("Location: login.php?return=".rawurlencode($destino));
+            exit;
+        }
+        $st = $conexion->prepare("DELETE FROM intereses WHERE producto_id = ? AND usuario_id = ?");
+        $st->execute([(int)$producto["id"], (int)$_SESSION["usuario_id"]]);
+        header("Location: index.php?id=".(int)$producto["id"]."&interes_cancelado=1#interes");
+        exit;
     }
 }
 if ($producto) {
@@ -180,12 +190,22 @@ if ($producto) {
   <p class="fecha-contenido">Publicado / actualizado: <?=h($producto["fecha_actualizacion"])?></p>
  </article>
  <?php if(isset($_GET["enviado"])): ?><p class="aviso-exito">Tu mensaje se ha enviado al vendedor.</p><?php endif; ?>
+ <?php if(isset($_GET["interes_cancelado"])): ?><p class="aviso-exito">Has quitado tu interés de este producto.</p><?php endif; ?>
  <?php if($errorAccion!==""): ?><p class="aviso-error"><?=h($errorAccion)?></p><?php endif; ?>
  <section class="panel-interaccion" id="interes">
   <div class="interes-cabecera"><div><h2>¿Te interesa este producto?</h2><p>Hazle saber al vendedor que estás interesado.</p></div>
   <?php if($autenticado && (int)$producto["usuario_id"] !== (int)$_SESSION["usuario_id"]): ?>
-   <?php if($yaInteresado): ?><span class="estado-interes">Ya has indicado interés</span><?php else: ?>
-   <form method="post"><input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="interes"><button class="boton" type="submit">Me interesa</button></form><?php endif; ?>
+   <?php if($yaInteresado): ?>
+    <div class="estado-interes"><span>✓ Actualmente te interesa este producto.</span>
+     <form method="post" onsubmit="return confirm('¿Quieres quitar tu interés de este producto?');">
+      <input type="hidden" name="csrf_token" value="<?=h($csrf)?>">
+      <input type="hidden" name="accion" value="quitar_interes">
+      <button class="boton boton-secundario" type="submit">Ya no me interesa</button>
+     </form>
+    </div>
+   <?php else: ?>
+    <form method="post"><input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="interes"><button class="boton" type="submit">Me interesa</button></form>
+   <?php endif; ?>
   <?php elseif(!$autenticado): ?><a class="boton" href="login.php?return=<?=rawurlencode("index.php?id=".(int)$producto["id"]."#interes")?>">Inicia sesión para indicar interés</a><?php else: ?><span class="estado-interes">Este es tu producto</span><?php endif; ?>
   </div>
  </section>
