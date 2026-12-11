@@ -20,6 +20,7 @@ $antes = 0;
 $despues = 0;
 $motivos = [];
 $formatos = [];
+$detalle = [];
 $directorio = __DIR__ . "/uploads/";
 $gdDisponible = extension_loaded("gd");
 
@@ -57,17 +58,18 @@ foreach ($nombres as $nombre) {
             if (optimizarImagen($ruta, $ruta, $mime)) {
                 $procesadas++;
                 $despues += (int)filesize($ruta);
+                $detalle[] = $archivo . ": " . $info[0] . "x" . $info[1] . ", optimizada correctamente.";
                 continue;
             }
-            if ($info[0] <= 1600 && $info[1] <= 1600) {
-                $motivo = "No se obtuvo una reducción de tamaño";
-            }
+            $motivo = "La nueva versión no ocupó menos espacio; se conservó el original";
         }
     }
 
     $omitidas++;
     $motivos[$motivo] = ($motivos[$motivo] ?? 0) + 1;
     $despues += (int)filesize($ruta);
+    $dimensiones = isset($info) && is_array($info) ? ((int)$info[0] . "x" . (int)$info[1]) : "desconocidas";
+    $detalle[] = $archivo . ": " . $dimensiones . ". " . $motivo . ".";
 }
 
 $ahorro = max(0, $antes - $despues);
@@ -99,6 +101,12 @@ function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
 <?php else: ?>
 <p>No hubo omisiones.</p>
 <?php endif; ?>
+<h2>Detalle por imagen</h2>
+<ul>
+<?php foreach ($detalle as $linea): ?>
+<li><?= h($linea) ?></li>
+<?php endforeach; ?>
+</ul>
 <h2>Formatos encontrados</h2>
 <ul>
 <?php foreach ($formatos as $formato => $cantidad): ?>
