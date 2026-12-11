@@ -1255,3 +1255,27 @@ strong, b,
 
 /* Pestañas de la sección Notificaciones */
 .pestanas-mensajes{display:flex;gap:8px;margin:0 0 18px;padding:5px;background:#edf3ef;border:1px solid var(--line);border-radius:8px;width:max-content;max-width:100%}.pestana-mensajes{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;color:#45635b;border-radius:6px;text-decoration:none;font-size:13px;font-weight:600;transition:background .2s,color .2s}.pestana-mensajes:hover{background:#fff}.pestana-mensajes.activa{color:#fff;background:var(--green-dark);box-shadow:0 2px 7px rgba(20,48,39,.12)}.pestana-mensajes span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;background:rgba(255,255,255,.2);border-radius:20px;font-size:10px}.panel-notificaciones{margin:0 0 18px;padding:22px}.panel-notificaciones h2{margin:0 0 8px;color:var(--ink);font-size:20px;font-weight:500}.panel-notificaciones .ayuda-formulario{margin:8px 0 14px}.panel-notificaciones .notificacion-item{background:#fbfcfb}.panel-notificaciones .notificacion-item form{margin-top:12px}@media(max-width:600px){.pestanas-mensajes{display:grid;grid-template-columns:1fr 1fr;width:100%}.pestana-mensajes{justify-content:center;padding:10px 8px;font-size:12px}.panel-notificaciones{padding:16px}}
+
+
+/* Gestión de los productos que el usuario ha marcado como interesantes */
+.notificacion-mi-interes .acciones-mi-interes{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:9px;
+ margin-top:14px;
+}
+.notificacion-mi-interes .acciones-mi-interes form{margin:0}
+.notificacion-mi-interes .acciones-mi-interes .boton{
+ display:inline-flex;
+ min-height:38px;
+ align-items:center;
+ justify-content:center;
+ padding:8px 13px;
+ font-size:12px;
+}
+@media(max-width:600px){
+ .notificacion-mi-interes .acciones-mi-interes{display:grid;grid-template-columns:1fr}
+ .notificacion-mi-interes .acciones-mi-interes form,
+ .notificacion-mi-interes .acciones-mi-interes .boton{width:100%}
+}
