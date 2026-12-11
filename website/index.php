@@ -53,7 +53,7 @@ try {
 <html lang="es"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $producto ? h($producto["titulo"]) : "Catálogo de productos" ?> - Mi sitio web</title>
-<link rel="stylesheet" href="styles/estilos.css?v=5">
+<link rel="stylesheet" href="styles/estilos.css?v=6">
 </head><body class="catalogo-body">
 <header class="header"><div class="header-principal">
  <h2><a class="marca" href="index.php"><?= $autenticado ? "¡Bienvenido, ".h($_SESSION["usuario"])."!" : "Mi sitio web" ?></a></h2>
@@ -88,39 +88,40 @@ try {
   <div class="descripcion-detalle"><?=nl2br(h($producto["descripcion"]))?></div>
   <p class="fecha-contenido">Publicado / actualizado: <?=h($producto["fecha_actualizacion"])?></p>
  </article>
-<?php elseif(!$productos): ?>
- <form class="filtros-catalogo" method="GET" action="index.php">
-  <div class="filtros-bloque filtros-busqueda">
-   <label class="filtro-campo filtro-texto"><span>Producto</span><input type="search" name="q" placeholder="Título o descripción" value="<?=h($q)?>"></label>
-   <label class="filtro-campo"><span>Vendedor</span><input type="search" name="vendedor" placeholder="Nombre del vendedor" value="<?=h($vendedor)?>"></label>
-  </div>
-  <div class="filtros-bloque filtros-opciones">
-   <label class="filtro-campo"><span>Desde</span><input type="date" name="desde" aria-label="Fecha desde" value="<?=h($desde)?>"></label>
-   <label class="filtro-campo"><span>Hasta</span><input type="date" name="hasta" aria-label="Fecha hasta" value="<?=h($hasta)?>"></label>
-   <label class="filtro-campo"><span>Precio mínimo</span><input type="number" name="precio_min" min="0" step="0.01" placeholder="Sin mínimo" value="<?=h($precioMin)?>"></label>
-   <label class="filtro-campo"><span>Precio máximo</span><input type="number" name="precio_max" min="0" step="0.01" placeholder="Sin máximo" value="<?=h($precioMax)?>"></label>
-  </div>
-  <div class="filtros-acciones">
-   <label class="filtro-campo filtro-orden"><span>Ordenar por</span><select name="orden"><option value="recientes" <?=$orden==="recientes"?"selected":""?>>Más recientes</option><option value="antiguos" <?=$orden==="antiguos"?"selected":""?>>Más antiguos</option><option value="precio_asc" <?=$orden==="precio_asc"?"selected":""?>>Precio: menor a mayor</option><option value="precio_desc" <?=$orden==="precio_desc"?"selected":""?>>Precio: mayor a menor</option><option value="titulo" <?=$orden==="titulo"?"selected":""?>>Título</option></select></label>
-   <div class="filtros-botones"><button class="boton" type="submit">Buscar productos</button><a class="boton boton-secundario" href="index.php">Limpiar filtros</a></div>
-  </div>
- </form>
- <section class="estado-vacio"><h2>No hay productos que coincidan</h2><p>Prueba con otros términos o modifica los filtros.</p></section>
-<?php else: ?>
- <form class="filtros-catalogo" method="GET" action="index.php">
-  <input type="search" name="q" placeholder="Buscar por título o descripción..." value="<?=h($q)?>"><input type="search" name="vendedor" placeholder="Vendedor" aria-label="Vendedor" value="<?=h($vendedor)?>">
-  <input type="date" name="desde" aria-label="Fecha desde" value="<?=h($desde)?>"><input type="date" name="hasta" aria-label="Fecha hasta" value="<?=h($hasta)?>">
-  <input type="number" name="precio_min" min="0" step="0.01" placeholder="Precio mínimo" value="<?=h($precioMin)?>">
-  <input type="number" name="precio_max" min="0" step="0.01" placeholder="Precio máximo" value="<?=h($precioMax)?>">
-  <select name="orden"><option value="recientes">Más recientes</option><option value="antiguos" <?=$orden==="antiguos"?"selected":""?>>Más antiguos</option><option value="precio_asc" <?=$orden==="precio_asc"?"selected":""?>>Precio: menor a mayor</option><option value="precio_desc" <?=$orden==="precio_desc"?"selected":""?>>Precio: mayor a menor</option><option value="titulo" <?=$orden==="titulo"?"selected":""?>>Título</option></select>
-  <button class="boton" type="submit">Buscar y filtrar</button><a class="boton boton-secundario" href="index.php">Limpiar</a>
- </form>
- <div class="rejilla-contenidos"><?php foreach($productos as $item): ?>
-  <div class="contenedor-tarjeta"><a class="tarjeta-contenido" href="index.php?id=<?=(int)$item["id"]?>">
-   <?php if($item["portada"]): ?><img class="portada-tarjeta" src="uploads/<?=rawurlencode(basename($item["portada"]))?>" alt="<?=h($item["titulo"])?>">
-   <?php else: ?><div class="portada-sin-imagen">Sin imagen</div><?php endif; ?>
-   <div class="tarjeta-cuerpo tarjeta-producto"><h2><?=h($item["titulo"])?></h2><strong class="precio-producto"><?=number_format((float)$item["precio"],2,",",".")?></strong></div>
-  </a></div>
- <?php endforeach; ?></div>
-<?php endif; ?>
+<?php elseif(!$errorCatalogo && !$producto): ?>
+ <div class="catalogo-herramientas">
+  <details class="busqueda-lateral" <?=($q!=="" || $vendedor!=="" || $desde!=="" || $hasta!=="" || $precioMin!=="" || $precioMax!=="" || $orden!=="recientes")?"open":""?>>
+   <summary aria-label="Abrir opciones de búsqueda y filtros">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+    <span>Buscar y filtrar</span>
+   </summary>
+   <form class="filtros-catalogo panel-filtros" method="GET" action="index.php">
+    <div class="filtros-bloque filtros-busqueda">
+     <label class="filtro-campo"><span>Producto</span><input type="search" name="q" placeholder="Título o descripción" value="<?=h($q)?>"></label>
+     <label class="filtro-campo"><span>Vendedor</span><input type="search" name="vendedor" placeholder="Nombre del vendedor" value="<?=h($vendedor)?>"></label>
+    </div>
+    <div class="filtros-bloque filtros-opciones">
+     <label class="filtro-campo"><span>Desde</span><input type="date" name="desde" aria-label="Fecha desde" value="<?=h($desde)?>"></label>
+     <label class="filtro-campo"><span>Hasta</span><input type="date" name="hasta" aria-label="Fecha hasta" value="<?=h($hasta)?>"></label>
+     <label class="filtro-campo"><span>Precio mínimo</span><input type="number" name="precio_min" min="0" step="0.01" placeholder="Sin mínimo" value="<?=h($precioMin)?>"></label>
+     <label class="filtro-campo"><span>Precio máximo</span><input type="number" name="precio_max" min="0" step="0.01" placeholder="Sin máximo" value="<?=h($precioMax)?>"></label>
+    </div>
+    <div class="filtros-acciones">
+     <label class="filtro-campo filtro-orden"><span>Ordenar por</span><select name="orden"><option value="recientes" <?=$orden==="recientes"?"selected":""?>>Más recientes</option><option value="antiguos" <?=$orden==="antiguos"?"selected":""?>>Más antiguos</option><option value="precio_asc" <?=$orden==="precio_asc"?"selected":""?>>Precio: menor a mayor</option><option value="precio_desc" <?=$orden==="precio_desc"?"selected":""?>>Precio: mayor a menor</option><option value="titulo" <?=$orden==="titulo"?"selected":""?>>Título</option></select></label>
+     <div class="filtros-botones"><button class="boton" type="submit">Aplicar filtros</button><a class="boton boton-secundario" href="index.php">Limpiar</a></div>
+    </div>
+   </form>
+  </details>
+ </div>
+ <?php if(!$productos): ?>
+  <section class="estado-vacio"><h2>No hay productos que coincidan</h2><p>Prueba con otros términos o modifica los filtros.</p></section>
+ <?php else: ?>
+  <div class="rejilla-contenidos"><?php foreach($productos as $item): ?>
+   <div class="contenedor-tarjeta"><a class="tarjeta-contenido" href="index.php?id=<?=(int)$item["id"]?>">
+    <?php if($item["portada"]): ?><img class="portada-tarjeta" src="uploads/<?=rawurlencode(basename($item["portada"]))?>" alt="<?=h($item["titulo"])?>">
+    <?php else: ?><div class="portada-sin-imagen">Sin imagen</div><?php endif; ?>
+    <div class="tarjeta-cuerpo tarjeta-producto"><h2><?=h($item["titulo"])?></h2><strong class="precio-producto"><?=number_format((float)$item["precio"],2,",",".")?></strong></div>
+   </a></div>
+  <?php endforeach; ?></div>
+ <?php endif; ?>
 </main></body></html>
