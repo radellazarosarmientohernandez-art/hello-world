@@ -23,6 +23,7 @@ function longitudTexto($texto) {
 $usuarioId = (int)$_SESSION["usuario_id"];
 $esAdmin = (($_SESSION["rol"] ?? "") === "admin");
 $mensajesNoLeidos = 0;
+$mensajesVisitantesNoLeidos = 0;
 try {
     $qNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id = ? AND leido = 0");
     $qNoLeidos->execute([$usuarioId]);
@@ -30,6 +31,14 @@ try {
 } catch (Throwable $e) {
     error_log("No se pudo consultar el contador de mensajes: " . $e->getMessage());
 }
+try {
+    $qVisitantesNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes_visitantes WHERE vendedor_id = ? AND leido = 0");
+    $qVisitantesNoLeidos->execute([$usuarioId]);
+    $mensajesVisitantesNoLeidos = (int)$qVisitantesNoLeidos->fetchColumn();
+} catch (Throwable $e) {
+    error_log("No se pudo consultar el contador de mensajes de visitantes: " . $e->getMessage());
+}
+$mensajesNoLeidos += $mensajesVisitantesNoLeidos;
 $error = "";
 $mensaje = "";
 $usuarioConsulta = $conexion->prepare(
