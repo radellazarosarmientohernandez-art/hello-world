@@ -1,4 +1,5 @@
 <?php
+// Sincronización del sitio: activar un nuevo despliegue sin cambiar su funcionamiento.
 session_start();
 require_once "conexion.php";
 function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
