@@ -32,7 +32,7 @@ try {
     error_log("No se pudo consultar el contador de mensajes: " . $e->getMessage());
 }
 try {
-    $qVisitantesNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes_visitantes WHERE vendedor_id = ? AND leido = 0");
+    $qVisitantesNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes_visitantes WHERE vendedor_id = ? AND leido = 0 AND contacto IS NOT NULL AND TRIM(contacto) <> ''");
     $qVisitantesNoLeidos->execute([$usuarioId]);
     $mensajesVisitantesNoLeidos = (int)$qVisitantesNoLeidos->fetchColumn();
 } catch (Throwable $e) {
