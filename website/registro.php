@@ -119,7 +119,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <section class="login-container registro-container">
     <a class="enlace-volver" href="index.php">← Volver al catálogo</a>
     <h1>Crear una cuenta</h1>
-    <p>Regístrate para publicar y administrar tus propios contenidos.</p>
+    <p>Regístrate para publicar y administrar tus propios productos.</p>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <form method="POST" enctype="multipart/form-data" class="form-cuenta">
         <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
