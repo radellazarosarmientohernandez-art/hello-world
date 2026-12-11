@@ -151,8 +151,7 @@ if ($producto) {
  <?php if($autenticado): ?>
   <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(inicialUsuario($_SESSION["usuario"]))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?= $esAdmin?"Administrador":"Miembro" ?></small></span></span></span>
   <a class="boton boton-cabecera" href="mi_cuenta.php">Mi cuenta</a>
-  <a class="boton boton-cabecera boton-cabecera-secundario" href="notificaciones.php">Notificaciones</a>
-  <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if($mensajesNoLeidos>0): ?><span class="contador-notificaciones"><?= $mensajesNoLeidos>99?"99+":$mensajesNoLeidos ?></span><?php endif; ?></a>
+  <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Notificaciones<?php if($mensajesNoLeidos>0): ?><span class="contador-notificaciones"><?= $mensajesNoLeidos>99?"99+":$mensajesNoLeidos ?></span><?php endif; ?></a>
   <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
  <?php else: ?>
   <a class="boton boton-cabecera boton-cabecera-secundario" href="login.php">Iniciar sesión</a>
