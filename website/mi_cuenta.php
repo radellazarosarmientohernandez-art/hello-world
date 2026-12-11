@@ -148,7 +148,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $registro = $idBorrar ? buscarContenido($conexion, $idBorrar, $esAdmin, $usuarioId) : false;
         if (!$registro) {
             http_response_code(403);
-            exit("No tienes permiso para eliminar ese contenido.");
+            exit("No tienes permiso para eliminar ese producto.");
         }
         $q = $conexion->prepare("SELECT imagen FROM contenido_imagenes WHERE contenido_id=?");
         $q->execute([$idBorrar]);
@@ -170,16 +170,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $registro = $esEdicion ? buscarContenido($conexion, $idEditar, $esAdmin, $usuarioId) : null;
         if ($esEdicion && !$registro) {
             http_response_code(403);
-            exit("No tienes permiso para modificar ese contenido.");
+            exit("No tienes permiso para modificar ese producto.");
         }
 
         $titulo = trim($_POST["titulo"] ?? "");
         $descripcion = trim($_POST["descripcion"] ?? "");
+        $precio = isset($_POST["precio"]) ? (float)$_POST["precio"] : 0;
         $archivos = [];
         if ($titulo === "" || mb_strlen($titulo) > 255) {
             $error = "Escribe un título de hasta 255 caracteres.";
         } elseif ($descripcion === "") {
             $error = "La descripción es obligatoria.";
+        } elseif (!isset($_POST["precio"]) || !is_numeric($_POST["precio"]) || (float)$_POST["precio"] < 0 || (float)$_POST["precio"] > 9999999999.99) {
+            $error = "Introduce un precio válido, igual o superior a cero.";
         } else {
             $archivos = obtenerArchivosImagen("imagenes", $error);
         }
@@ -206,8 +209,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $conexion->beginTransaction();
                 $imagenesQuitadas = [];
                 if ($esEdicion) {
-                    $q = $conexion->prepare("UPDATE contenido SET titulo=?, descripcion=? WHERE id=?");
-                    $q->execute([$titulo, $descripcion, $idEditar]);
+                    $q = $conexion->prepare("UPDATE contenido SET titulo=?, descripcion=?, precio=? WHERE id=?");
+                    $q->execute([$titulo, $descripcion, $precio, $idEditar]);
                     if ($quitar) {
                         $marks = implode(",", array_fill(0, count($quitar), "?"));
                         $q = $conexion->prepare("SELECT imagen FROM contenido_imagenes WHERE contenido_id=? AND id IN ($marks)");
@@ -217,8 +220,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         $q->execute(array_merge([$idEditar], $quitar));
                     }
                 } else {
-                    $q = $conexion->prepare("INSERT INTO contenido (usuario_id, titulo, descripcion) VALUES (?, ?, ?)");
-                    $q->execute([$usuarioId, $titulo, $descripcion]);
+                    $q = $conexion->prepare("INSERT INTO contenido (usuario_id, titulo, descripcion, precio) VALUES (?, ?, ?, ?)");
+                    $q->execute([$usuarioId, $titulo, $descripcion, $precio]);
                     $idEditar = (int)$conexion->lastInsertId();
                 }
                 if ($guardados) {
@@ -262,7 +265,7 @@ if ($idEditarGet) {
 
 if ($esAdmin) {
     $q = $conexion->query(
-        "SELECT c.id,c.titulo,c.descripcion,c.fecha_actualizacion,u.usuario AS autor,
+        "SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor,
                 (SELECT imagen FROM contenido_imagenes WHERE contenido_id=c.id ORDER BY id LIMIT 1) AS portada
          FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id ORDER BY c.id DESC"
     );
@@ -295,12 +298,14 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
             <a class="boton boton-cabecera boton-cabecera-secundario" href="index.php">Ver catálogo</a>
             <span class="usuario-sesion"><span class="usuario-avatar"><?= h(mb_strtoupper(mb_substr($_SESSION["usuario"], 0, 1))) ?></span><?= h($_SESSION["usuario"]) ?></span>
             <span class="rol-usuario"><?= $esAdmin ? "Administrador" : "Miembro" ?></span>
+            <a class="boton boton-cabecera boton-cabecera-secundario" href="mensajes.php">Mensajes</a>
+            <?php if ($esAdmin): ?><a class="boton boton-cabecera boton-cabecera-secundario" href="admin_usuarios.php">Usuarios</a><?php endif; ?>
             <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
         </nav>
     </div>
     <span class="etiqueta">Área personal</span>
     <h1 class="catalogo-titulo"><?= $esAdmin ? "Panel de administración" : "Mi cuenta" ?></h1>
-    <p class="catalogo-descripcion"><?= $esAdmin ? "Gestiona todos los contenidos y tu perfil." : "Administra tus publicaciones y tus datos personales." ?></p>
+    <p class="catalogo-descripcion"><?= $esAdmin ? "Gestiona productos, usuarios y tu perfil." : "Administra tus productos y tus datos personales." ?></p>
 </header>
 
 <main class="pagina cuenta-pagina">
@@ -343,19 +348,21 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
     </section>
 
     <div class="cuenta-lista-cabecera">
-        <div><span class="etiqueta"><?= $esAdmin ? "Todos los autores" : "Tus publicaciones" ?></span><h2><?= $esAdmin ? "Gestión de contenidos" : "Mis contenidos" ?></h2></div>
-        <a class="boton" href="mi_cuenta.php?crear=1">+ Crear contenido</a>
+        <div><span class="etiqueta"><?= $esAdmin ? "Todos los vendedores" : "Tus productos" ?></span><h2><?= $esAdmin ? "Gestión de productos" : "Mis productos" ?></h2></div>
+        <a class="boton" href="mi_cuenta.php?crear=1">+ Publicar producto</a>
     </div>
 
     <?php if ($mostrarFormulario): ?>
         <section class="panel-formulario">
-            <div class="seccion-cabecera"><div><span class="etiqueta"><?= $contenidoEditar ? "Edición" : "Nueva publicación" ?></span><h2><?= $contenidoEditar ? "Modificar contenido" : "Crear contenido" ?></h2><p>Los contenidos que publiques serán visibles en el catálogo público.</p></div></div>
+            <div class="seccion-cabecera"><div><span class="etiqueta"><?= $contenidoEditar ? "Edición" : "Nuevo producto" ?></span><h2><?= $contenidoEditar ? "Modificar producto" : "Crear contenido" ?></h2><p>Los contenidos que publiques serán visibles en el catálogo público.</p></div></div>
             <form method="POST" enctype="multipart/form-data" class="form-contenido">
                 <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
                 <input type="hidden" name="accion" value="guardar_contenido">
                 <?php if ($contenidoEditar): ?><input type="hidden" name="contenido_id" value="<?= (int)$contenidoEditar["id"] ?>"><?php endif; ?>
-                <label for="titulo">Título</label>
+                <label for="titulo">Título del producto</label>
                 <input id="titulo" name="titulo" maxlength="255" required value="<?= h($contenidoEditar["titulo"] ?? "") ?>">
+                <label for="precio">Precio</label>
+                <input id="precio" name="precio" type="number" min="0" max="9999999999.99" step="0.01" required value="<?= h($contenidoEditar["precio"] ?? "0.00") ?>">
                 <?php if ($contenidoEditar): ?>
                     <label>Imágenes actuales</label>
                     <?php if ($imagenesEditar): ?>
@@ -376,7 +383,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
                 <textarea id="descripcion" name="descripcion" rows="8" required><?= h($contenidoEditar["descripcion"] ?? "") ?></textarea>
                 <div class="acciones-formulario">
                     <a class="boton boton-secundario" href="mi_cuenta.php">Cancelar</a>
-                    <button class="boton" type="submit">Guardar contenido</button>
+                    <button class="boton" type="submit">Guardar producto</button>
                 </div>
             </form>
         </section>
@@ -389,7 +396,7 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
                     <div class="contenedor-tarjeta">
                         <a class="tarjeta-contenido" href="index.php?id=<?= (int)$item["id"] ?>">
                             <?php if ($item["portada"]): ?><img class="portada-tarjeta" src="uploads/<?= rawurlencode(basename($item["portada"])) ?>" alt="<?= h($item["titulo"]) ?>"><?php else: ?><div class="portada-sin-imagen">Sin imagen</div><?php endif; ?>
-                            <div class="tarjeta-cuerpo"><span class="etiqueta">Contenido #<?= (int)$item["id"] ?></span><h2><?= h($item["titulo"]) ?></h2><p><?= h(mb_strimwidth($item["descripcion"],0,130,"...","UTF-8")) ?></p><?php if ($esAdmin): ?><span class="tarjeta-pie">Autor: <?= h($item["autor"] ?? "Sin autor") ?></span><?php endif; ?></div>
+                            <div class="tarjeta-cuerpo"><h2><?= h($item["titulo"]) ?></h2><strong class="precio-producto"><?= number_format((float)$item["precio"],2,",",".") ?></strong><?php if ($esAdmin): ?><span class="tarjeta-pie">Vendedor: <?= h($item["autor"] ?? "Sin vendedor") ?></span><?php endif; ?></div>
                         </a>
                         <div class="acciones-tarjeta">
                             <a class="boton boton-secundario" href="mi_cuenta.php?editar=<?= (int)$item["id"] ?>">Editar</a>
