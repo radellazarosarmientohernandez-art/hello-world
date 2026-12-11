@@ -298,8 +298,8 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
     <div class="header-principal">
         <h2><a class="marca" href="index.php">¡Bienvenido, <?= h($_SESSION["usuario"]) ?>!</a></h2>
         <nav class="header-usuario">
-            <a class="boton boton-cabecera boton-cabecera-secundario" href="index.php">Ver catálogo</a>
             <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?= h(mb_strtoupper(mb_substr($_SESSION["usuario"], 0, 1))) ?></span><span><strong><?= h($_SESSION["usuario"]) ?></strong><small><?= $esAdmin ? "Administrador" : "Miembro" ?></small></span></span></span>
+            <a class="boton boton-cabecera boton-cabecera-secundario" href="index.php">Ver catálogo</a>
             <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if ($mensajesNoLeidos > 0): ?><span class="contador-notificaciones"><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
             <?php if ($esAdmin): ?><a class="boton boton-cabecera boton-cabecera-secundario" href="admin_usuarios.php">Usuarios</a><?php endif; ?>
             <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
