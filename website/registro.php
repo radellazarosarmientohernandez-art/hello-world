@@ -113,7 +113,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crear cuenta - Mi sitio web</title>
-<link rel="stylesheet" href="styles/estilos.css?v=2">
+<link rel="stylesheet" href="styles/estilos.css?v=3">
 </head>
 <body class="login-body">
 <section class="login-container registro-container">
