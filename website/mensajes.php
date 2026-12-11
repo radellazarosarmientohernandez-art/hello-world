@@ -2,6 +2,12 @@
 session_start();require_once "conexion.php";
 if(!isset($_SESSION["usuario_id"])){header("Location: login.php");exit;}
 function h($v){return htmlspecialchars((string)$v,ENT_QUOTES,"UTF-8");}
+function inicialUsuario($usuario){
+ $usuario=(string)$usuario;
+ if($usuario==="") return "?";
+ $inicial=function_exists("mb_substr")?mb_substr($usuario,0,1,"UTF-8"):substr($usuario,0,1);
+ return function_exists("mb_strtoupper")?mb_strtoupper($inicial,"UTF-8"):strtoupper($inicial);
+}
 function longitudTexto($texto){return function_exists("mb_strlen")?mb_strlen($texto,"UTF-8"):strlen($texto);}
 $yo=(int)$_SESSION["usuario_id"];
 if(empty($_SESSION["csrf_token"]))$_SESSION["csrf_token"]=bin2hex(random_bytes(32));
@@ -37,8 +43,8 @@ $usuariosConChat=[];$usuariosSinChat=[];
 foreach($usuarios as $u){if((int)$u["total_mensajes"]>0)$usuariosConChat[]=$u;else $usuariosSinChat[]=$u;}
 $qNoLeidos=$conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id=? AND leido=0");$qNoLeidos->execute([$yo]);$mensajesNoLeidos=(int)$qNoLeidos->fetchColumn();
 ?>
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mensajes - Mi sitio web</title><link rel="stylesheet" href="styles/estilos.css?v=4"></head><body class="cuenta-body">
-<header class="header"><div class="header-principal"><h2><a class="marca" href="index.php">¡Bienvenido, <?=h($_SESSION["usuario"])?>!</a></h2><nav class="header-usuario"><span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(mb_strtoupper(mb_substr($_SESSION["usuario"],0,1)))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?=($_SESSION["rol"]??"")==="admin"?"Administrador":"Miembro"?></small></span></span></span><a class="boton boton-cabecera boton-cabecera-secundario" href="mi_cuenta.php">Mi cuenta</a><a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if($mensajesNoLeidos>0):?><span class="contador-notificaciones"><?=$mensajesNoLeidos>99?"99+":$mensajesNoLeidos?></span><?php endif;?></a><a class="logout" href="cerrar_sesion.php">Cerrar sesión</a></nav></div><span class="etiqueta">Comunidad</span><h1 class="catalogo-titulo">Mensajes</h1><p class="catalogo-descripcion">Comunícate directamente con otros usuarios.</p></header>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mensajes - Mi sitio web</title><link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>"></head><body class="cuenta-body">
+<header class="header"><div class="header-principal"><h2><a class="marca" href="index.php">¡Bienvenido, <?=h($_SESSION["usuario"])?>!</a></h2><nav class="header-usuario"><span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(inicialUsuario($_SESSION["usuario"]))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?=($_SESSION["rol"]??"")==="admin"?"Administrador":"Miembro"?></small></span></span></span><a class="boton boton-cabecera boton-cabecera-secundario" href="mi_cuenta.php">Mi cuenta</a><a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if($mensajesNoLeidos>0):?><span class="contador-notificaciones"><?=$mensajesNoLeidos>99?"99+":$mensajesNoLeidos?></span><?php endif;?></a><a class="logout" href="cerrar_sesion.php">Cerrar sesión</a></nav></div><span class="etiqueta">Comunidad</span><h1 class="catalogo-titulo">Mensajes</h1><p class="catalogo-descripcion">Comunícate directamente con otros usuarios.</p></header>
 <main class="pagina"><?php if($error):?><div class="error"><?=h($error)?></div><?php endif;?>
 <div class="panel-formulario mensajes-layout"><aside><h2>Conversaciones</h2>
 <?php if(!$usuariosConChat):?><p class="ayuda-formulario">Todavía no tienes conversaciones.</p><?php endif;?>
