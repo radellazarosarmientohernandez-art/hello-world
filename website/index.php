@@ -274,7 +274,7 @@ if ($producto) {
  </section>
 <?php elseif(!$errorCatalogo && !$producto): ?>
  <div class="catalogo-herramientas">
-  <details class="busqueda-lateral" <?=($q!=="" || $vendedor!=="" || $desde!=="" || $hasta!=="" || $precioMin!=="" || $precioMax!=="" || $orden!=="recientes")?"open":""?>>
+  <details class="busqueda-lateral">
    <summary aria-label="Abrir opciones de búsqueda y filtros">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
     <span>Buscar y filtrar</span>
