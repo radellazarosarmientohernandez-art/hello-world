@@ -63,6 +63,81 @@ try {
   $st=$conexion->prepare($sql); $st->execute($params); $productos=$st->fetchAll(PDO::FETCH_ASSOC);
  }
 } catch(Throwable $e) { error_log("Error al cargar productos: ".$e->getMessage()); $errorCatalogo=true; }
+
+if (empty($_SESSION["csrf_token"])) $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+$csrf = $_SESSION["csrf_token"];
+$mensajeAccion = "";
+$errorAccion = "";
+$comentarios = [];
+$yaInteresado = false;
+
+if ($producto && $_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!hash_equals($csrf, $_POST["csrf_token"] ?? "")) {
+        http_response_code(403);
+        exit("Formulario caducado. Recarga la página e inténtalo de nuevo.");
+    }
+    $accion = $_POST["accion"] ?? "";
+    if ($accion === "comentar") {
+        $texto = trim((string)($_POST["comentario"] ?? ""));
+        $longitud = function_exists("mb_strlen") ? mb_strlen($texto, "UTF-8") : strlen($texto);
+        if ($texto === "" || $longitud > 2000) {
+            $errorAccion = "Escribe un comentario de hasta 2000 caracteres.";
+        } else {
+            $uid = $autenticado ? (int)$_SESSION["usuario_id"] : null;
+            $nombre = $autenticado ? (string)$_SESSION["usuario"] : "Anónimo";
+            $st = $conexion->prepare("INSERT INTO comentarios (producto_id, usuario_id, nombre, comentario) VALUES (?, ?, ?, ?)");
+            $st->execute([(int)$producto["id"], $uid, $nombre, $texto]);
+            header("Location: index.php?id=".(int)$producto["id"]."#comentarios");
+            exit;
+        }
+    } elseif ($accion === "mensaje_vendedor") {
+        $texto = trim((string)($_POST["mensaje"] ?? ""));
+        $contacto = trim((string)($_POST["contacto"] ?? ""));
+        $nombre = trim((string)($_POST["nombre"] ?? ""));
+        $longitud = function_exists("mb_strlen") ? mb_strlen($texto, "UTF-8") : strlen($texto);
+        if ($texto === "" || $longitud > 3000) {
+            $errorAccion = "Escribe un mensaje de hasta 3000 caracteres.";
+        } elseif ($contacto !== "" && (strlen($contacto) > 190 || !preg_match('/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$|^[0-9+() .-]{7,25}$/', $contacto))) {
+            $errorAccion = "Introduce un correo electrónico o teléfono válido.";
+        } elseif ((int)$producto["usuario_id"] === 0) {
+            $errorAccion = "Este producto no tiene un vendedor disponible para contactar.";
+        } else {
+            $nombreGuardado = $contacto === "" ? "Anónimo" : ($nombre !== "" ? mb_substr($nombre, 0, 80, "UTF-8") : "Visitante");
+            $st = $conexion->prepare("INSERT INTO mensajes_visitantes (producto_id, vendedor_id, nombre, contacto, mensaje) VALUES (?, ?, ?, ?, ?)");
+            $st->execute([(int)$producto["id"], (int)$producto["usuario_id"], $nombreGuardado, $contacto !== "" ? $contacto : null, $texto]);
+            header("Location: index.php?id=".(int)$producto["id"]."&enviado=1#contactar");
+            exit;
+        }
+    } elseif ($accion === "interes") {
+        if (!$autenticado) {
+            header("Location: login.php");
+            exit;
+        }
+        if ((int)$producto["usuario_id"] === (int)$_SESSION["usuario_id"]) {
+            $errorAccion = "No puedes indicar interés en tu propio producto.";
+        } else {
+            $st = $conexion->prepare("INSERT IGNORE INTO intereses (producto_id, usuario_id, vendedor_id) VALUES (?, ?, ?)");
+            $st->execute([(int)$producto["id"], (int)$_SESSION["usuario_id"], (int)$producto["usuario_id"]]);
+            header("Location: index.php?id=".(int)$producto["id"]."#interes");
+            exit;
+        }
+    }
+}
+if ($producto) {
+    try {
+        $st = $conexion->prepare("SELECT c.*, u.usuario FROM comentarios c LEFT JOIN usuarios u ON u.id=c.usuario_id WHERE c.producto_id=? ORDER BY c.fecha DESC, c.id DESC");
+        $st->execute([(int)$producto["id"]]);
+        $comentarios = $st->fetchAll(PDO::FETCH_ASSOC);
+        if ($autenticado) {
+            $st = $conexion->prepare("SELECT id FROM intereses WHERE producto_id=? AND usuario_id=? LIMIT 1");
+            $st->execute([(int)$producto["id"], (int)$_SESSION["usuario_id"]]);
+            $yaInteresado = (bool)$st->fetchColumn();
+        }
+    } catch (Throwable $e) {
+        error_log("Error al cargar comentarios/intereses: ".$e->getMessage());
+        $errorAccion = "Algunas funciones todavía no están disponibles. Comprueba que hayas ejecutado la migración de la base de datos.";
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="es"><head>
@@ -103,6 +178,40 @@ try {
   <div class="descripcion-detalle"><?=nl2br(h($producto["descripcion"]))?></div>
   <p class="fecha-contenido">Publicado / actualizado: <?=h($producto["fecha_actualizacion"])?></p>
  </article>
+ <?php if(isset($_GET["enviado"])): ?><p class="aviso-exito">Tu mensaje se ha enviado al vendedor.</p><?php endif; ?>
+ <?php if($errorAccion!==""): ?><p class="aviso-error"><?=h($errorAccion)?></p><?php endif; ?>
+ <section class="panel-interaccion" id="interes">
+  <div class="interes-cabecera"><div><h2>¿Te interesa este producto?</h2><p>Hazle saber al vendedor que estás interesado.</p></div>
+  <?php if($autenticado && (int)$producto["usuario_id"] !== (int)$_SESSION["usuario_id"]): ?>
+   <?php if($yaInteresado): ?><span class="estado-interes">Ya has indicado interés</span><?php else: ?>
+   <form method="post"><input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="interes"><button class="boton" type="submit">Me interesa</button></form><?php endif; ?>
+  <?php elseif(!$autenticado): ?><a class="boton" href="login.php">Inicia sesión para indicar interés</a><?php else: ?><span class="estado-interes">Este es tu producto</span><?php endif; ?>
+  </div>
+ </section>
+ <section class="panel-interaccion" id="contactar">
+  <h2>Contactar con el vendedor</h2>
+  <p>Envíale una consulta sobre este producto. Puedes dejar un dato de contacto si deseas recibir una respuesta.</p>
+  <form class="form-interaccion" method="post">
+   <input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="mensaje_vendedor">
+   <label>Nombre (opcional)<input type="text" name="nombre" maxlength="80" placeholder="Cómo podemos llamarte"></label>
+   <label>Correo electrónico o teléfono (opcional)<input type="text" name="contacto" maxlength="190" placeholder="Para que el vendedor pueda responderte"></label>
+   <small>Si no facilitas un contacto, el mensaje se enviará como anónimo y el vendedor no podrá responderte.</small>
+   <label>Mensaje<textarea name="mensaje" rows="4" maxlength="3000" required placeholder="Escribe tu consulta..."></textarea></label>
+   <button class="boton" type="submit">Enviar mensaje</button>
+  </form>
+ </section>
+ <section class="panel-interaccion" id="comentarios">
+  <h2>Comentarios</h2>
+  <form class="form-interaccion" method="post">
+   <input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="comentar">
+   <label>Escribe un comentario<textarea name="comentario" rows="3" maxlength="2000" required placeholder="Comparte tu opinión sobre este producto..."></textarea></label>
+   <button class="boton" type="submit">Publicar comentario</button>
+  </form>
+  <?php if(!$comentarios): ?><p class="comentarios-vacios">Todavía no hay comentarios. Sé el primero en comentar.</p>
+  <?php else: ?><div class="lista-comentarios"><?php foreach($comentarios as $comentario): ?>
+   <article class="comentario"><div class="comentario-meta"><strong><?=h($comentario["nombre"] ?: "Anónimo")?></strong><time><?=h($comentario["fecha"])?></time></div><p><?=nl2br(h($comentario["comentario"]))?></p></article>
+  <?php endforeach; ?></div><?php endif; ?>
+ </section>
 <?php elseif(!$errorCatalogo && !$producto): ?>
  <div class="catalogo-herramientas">
   <details class="busqueda-lateral" <?=($q!=="" || $vendedor!=="" || $desde!=="" || $hasta!=="" || $precioMin!=="" || $precioMax!=="" || $orden!=="recientes")?"open":""?>>
