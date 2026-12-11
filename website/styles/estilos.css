@@ -1289,3 +1289,183 @@ strong, b,
 .actividad-cuenta>.pestanas-mensajes{margin-top:0}
 .actividad-cuenta .mensajes-layout{margin-top:0}
 @media(max-width:600px){.pestanas-cuenta{width:100%;grid-template-columns:1fr 1fr}.pestanas-cuenta .pestana-mensajes{white-space:normal;text-align:center}}
+
+
+/* Rediseño del encabezado principal: marca, navegación y contraste */
+.header{
+    padding:20px max(5%,calc((100% - 1240px)/2)) 52px;
+    background-image:
+      linear-gradient(112deg,rgba(5,17,34,.82) 0%,rgba(8,29,51,.72) 52%,rgba(9,35,58,.62) 100%),
+      url("../uploads/fondo.jpg?v=f3ed949e");
+    background-position:center 48%;
+    border-bottom:3px solid rgba(154,196,235,.72);
+}
+.header-principal{
+    max-width:1240px;
+    min-height:58px;
+    margin:0 auto 42px;
+    align-items:center;
+    justify-content:space-between;
+    gap:28px;
+}
+.header .header-principal h2{
+    flex:0 0 auto;
+    margin:0;
+    font-size:clamp(22px,2.3vw,29px);
+    font-weight:500;
+    letter-spacing:-1.1px;
+}
+.header .marca{
+    display:inline-flex;
+    align-items:center;
+    gap:0;
+    color:#fff;
+}
+.header .marca::before{content:none;display:none}
+.header .marca-texto{display:block;line-height:1}
+.header .marca-texto>span{
+    display:inline-block;
+    color:#fff;
+    font-family:"Playfair Display",Georgia,serif;
+    font-size:clamp(25px,2.8vw,34px);
+    font-weight:600;
+    font-style:italic;
+    letter-spacing:-1.2px;
+    line-height:1.08;
+    text-shadow:0 3px 18px rgba(0,0,0,.28);
+}
+.header .marca-texto>span::after{
+    display:block;
+    width:44%;
+    height:2px;
+    margin:7px 0 0 2px;
+    background:linear-gradient(90deg,#b9d9fa,rgba(185,217,250,0));
+    content:"";
+}
+.header-usuario{
+    display:flex;
+    flex:1 1 auto;
+    align-items:center;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:10px;
+    color:#fff;
+}
+.header .sesion-identidad{
+    margin:0 5px 0 0;
+    padding:0 13px 0 0;
+    border-right:1px solid rgba(226,239,255,.26);
+}
+.header .sesion-identidad .usuario-sesion{
+    min-height:42px;
+    padding:5px 13px 5px 5px;
+    gap:9px;
+    background:rgba(7,20,38,.48);
+    border:1px solid rgba(221,237,255,.22);
+    border-radius:13px;
+    backdrop-filter:blur(8px);
+}
+.header .usuario-avatar{
+    width:31px;height:31px;
+    color:#173657;
+    background:#d5e8fb;
+    font-weight:700;
+}
+.header .sesion-identidad .usuario-sesion strong{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.1px;
+}
+.header .sesion-identidad .usuario-sesion small{
+    color:#c6ddf5;
+    font-size:9px;
+    font-weight:600;
+    letter-spacing:1px;
+}
+.header .boton-cabecera,.header .logout{
+    min-height:42px;
+    margin:0;
+    padding:0 17px;
+    color:#f5f9ff;
+    background:rgba(9,25,45,.42);
+    border:1px solid rgba(222,237,255,.32);
+    border-radius:12px;
+    font-size:12px;
+    font-weight:650;
+    letter-spacing:.1px;
+    box-shadow:0 5px 16px rgba(0,0,0,.12);
+    backdrop-filter:blur(7px);
+    transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.header .boton-cabecera:hover,.header .logout:hover{
+    color:#fff;
+    background:rgba(67,112,161,.55);
+    border-color:rgba(226,240,255,.72);
+    box-shadow:0 8px 22px rgba(0,0,0,.2);
+    transform:translateY(-2px);
+}
+.header .boton-cabecera:not(.boton-cabecera-secundario){
+    color:#142f4c;
+    background:linear-gradient(135deg,#e3f1ff,#a9cbed);
+    border-color:#c4def8;
+    font-weight:750;
+}
+.header .boton-cabecera:not(.boton-cabecera-secundario):hover{
+    color:#102b49;
+    background:linear-gradient(135deg,#f4f9ff,#c6e0fb);
+    border-color:#e6f2ff;
+}
+.header .boton-cuenta-actividad .contador-notificaciones{
+    top:-7px;right:-7px;
+    border:2px solid #102944;
+}
+.header > .etiqueta{
+    margin-bottom:12px;
+    padding:7px 12px;
+    color:#e0edfc;
+    background:rgba(8,27,49,.48);
+    border:1px solid rgba(190,218,247,.32);
+    border-radius:999px;
+    font-size:9px;
+    letter-spacing:1.7px;
+}
+.header > .catalogo-titulo{
+    max-width:850px;
+    color:#fff;
+    font-family:"Playfair Display",Georgia,serif;
+    font-size:clamp(38px,5.3vw,62px);
+    font-weight:500;
+    letter-spacing:-1.4px;
+    line-height:1.04;
+    text-shadow:0 4px 22px rgba(0,0,0,.3);
+}
+.header > .catalogo-descripcion{
+    max-width:650px;
+    margin-top:13px;
+    color:rgba(239,247,255,.88);
+    font-size:14px;
+    line-height:1.75;
+}
+@media(max-width:900px){
+    .header-principal{align-items:flex-start;gap:18px;margin-bottom:34px}
+    .header-usuario{gap:8px}
+    .header .sesion-identidad{margin-right:0}
+}
+@media(max-width:760px){
+    .header{padding:18px 5% 34px}
+    .header-principal{flex-direction:column;align-items:center;text-align:center;gap:16px;margin-bottom:27px}
+    .header-usuario{width:100%;justify-content:center}
+    .header .sesion-identidad{width:auto;margin:0;padding:0 0 8px;border:0}
+    .header .marca-texto>span::after{margin:7px auto 0}
+    .header > .etiqueta{margin-left:auto;margin-right:auto}
+    .header > .catalogo-titulo,.header > .catalogo-descripcion{text-align:center;margin-left:auto;margin-right:auto}
+}
+@media(max-width:520px){
+    .header{padding:16px 4% 29px}
+    .header-principal{gap:13px;margin-bottom:22px}
+    .header-usuario{gap:7px}
+    .header .boton-cabecera,.header .logout{min-height:39px;padding:0 12px;font-size:11px;border-radius:10px}
+    .header .sesion-identidad .usuario-sesion{min-height:39px}
+    .header > .catalogo-titulo{font-size:clamp(31px,9vw,40px)}
+    .header > .catalogo-descripcion{font-size:12px}
+}
