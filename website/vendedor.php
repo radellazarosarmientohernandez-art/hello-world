@@ -27,14 +27,7 @@ if ($vendedorId) {
     } else { http_response_code(404); }
 }
 $autenticado = isset($_SESSION["usuario_id"]);
-$mensajesNoLeidos = 0;
-if ($autenticado) {
-    try {
-        $q = $conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id=? AND leido=0");
-        $q->execute([(int)$_SESSION["usuario_id"]]);
-        $mensajesNoLeidos = (int)$q->fetchColumn();
-    } catch (Throwable $e) { error_log("No se pudo consultar el contador de mensajes: ".$e->getMessage()); }
-}
+
 ?>
 <!DOCTYPE html>
 <html lang="es"><head>
@@ -47,7 +40,6 @@ if ($autenticado) {
 <nav class="header-usuario">
 <?php if($autenticado): ?>
 <a class="boton boton-cabecera boton-cabecera-secundario" href="mi_cuenta.php">Mi cuenta</a>
-<a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mi_cuenta.php?tab=notificaciones">Notificaciones<?php if($mensajesNoLeidos>0): ?><span class="contador-notificaciones"><?=$mensajesNoLeidos>99?"99+":$mensajesNoLeidos?></span><?php endif; ?></a>
 <a class="logout" href="cerrar_sesion.php">Cerrar sesión</a>
 <?php else: ?>
 <a class="boton boton-cabecera boton-cabecera-secundario" href="login.php">Iniciar sesión</a>
