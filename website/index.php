@@ -164,6 +164,9 @@ if ($producto) {
         $st = $conexion->prepare("SELECT c.*, u.usuario FROM comentarios c LEFT JOIN usuarios u ON u.id=c.usuario_id WHERE c.producto_id=? ORDER BY c.fecha DESC, c.id DESC");
         $st->execute([(int)$producto["id"]]);
         $comentarios = $st->fetchAll(PDO::FETCH_ASSOC);
+        $st = $conexion->prepare("SELECT COUNT(*) FROM intereses WHERE producto_id=?");
+        $st->execute([(int)$producto["id"]]);
+        $totalInteresados = (int)$st->fetchColumn();
         if ($autenticado) {
             $st = $conexion->prepare("SELECT id FROM intereses WHERE producto_id=? AND usuario_id=? LIMIT 1");
             $st->execute([(int)$producto["id"], (int)$_SESSION["usuario_id"]]);
@@ -209,7 +212,8 @@ if ($producto) {
  <article class="detalle-contenido">
   <div class="detalle-cabecera"><div><span class="etiqueta">Producto #<?= (int)$producto["id"] ?></span>
    <h1><?=h($producto["titulo"])?></h1><p class="precio-detalle">Precio: <?=number_format((float)$producto["precio"],2,",",".")?></p>
-   <p class="autor-contenido">Publicado por <?php if(!empty($producto["usuario_id"])): ?><a href="vendedor.php?id=<?=(int)$producto["usuario_id"]?>"><?=h($producto["autor"] ?: "Ver vendedor")?></a><?php else: ?><?=h($producto["autor"] ?: "Usuario")?><?php endif; ?></p></div>
+   <p class="autor-contenido">Publicado por <?php if(!empty($producto["usuario_id"])): ?><a href="vendedor.php?id=<?=(int)$producto["usuario_id"]?>"><?=h($producto["autor"] ?: "Ver vendedor")?></a><?php else: ?><?=h($producto["autor"] ?: "Usuario")?><?php endif; ?></p>
+   <p class="contador-interes-producto"><?= $totalInteresados === 1 ? "Interesa a 1 persona" : "Interesa a ".number_format($totalInteresados,0,",",".")." personas" ?></p></div>
    <div class="acciones-contenido"><a class="boton boton-secundario" href="vendedor.php?id=<?=(int)$producto["usuario_id"]?>">Ver información del vendedor</a>
    <a class="boton boton-secundario" href="index.php">Volver al catálogo</a></div></div>
   <?php if($imagenes): ?><div class="galeria"><?php foreach($imagenes as $imagen): ?>
