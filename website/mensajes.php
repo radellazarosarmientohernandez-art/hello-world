@@ -89,7 +89,6 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 <a class="pestana-mensajes <?=$tab==="notificaciones"?"activa":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&tab=notificaciones' : 'mensajes.php?tab=notificaciones' ?>">Notificaciones<?php if($notificacionesNoLeidas>0):?><span><?=$notificacionesNoLeidas?></span><?php endif;?></a>
 <a class="pestana-mensajes <?=$tab==="productos_interes"?"activa":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&tab=productos_interes' : 'mensajes.php?tab=productos_interes' ?>">Productos de interés<?php if(count($misIntereses)>0):?><span><?=count($misIntereses)?></span><?php endif;?></a>
 </nav>
-<?php if($tab==="productos_interes"): ?>
 <?php endif; ?>
 <?php if($tab==="productos_interes"): ?>
 <section class="panel-formulario panel-notificaciones">
