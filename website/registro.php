@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once "conexion.php";
+require_once "imagen_utils.php";
 
 if (isset($_SESSION["usuario_id"], $_SESSION["usuario"])) {
     header("Location: mi_cuenta.php");
@@ -61,7 +62,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         mkdir($directorio, 0755, true);
                     }
                     $foto = bin2hex(random_bytes(16)) . "." . $extensiones[$mime];
-                    if (!move_uploaded_file($f["tmp_name"], $directorio . "/" . $foto)) {
+                    $rutaFoto = $directorio . "/" . $foto;
+                    if (!optimizarImagen($f["tmp_name"], $rutaFoto, $mime) && !move_uploaded_file($f["tmp_name"], $rutaFoto)) {
                         $foto = null;
                         $error = "No se pudo guardar la foto de perfil.";
                     }
