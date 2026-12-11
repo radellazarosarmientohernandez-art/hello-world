@@ -158,7 +158,7 @@ if ($producto) {
             $yaInteresado = (bool)$st->fetchColumn();
         }
         if ($autenticado && (int)$producto["usuario_id"] === (int)$_SESSION["usuario_id"]) {
-            $st = $conexion->prepare("SELECT u.usuario, i.fecha FROM intereses i JOIN usuarios u ON u.id=i.usuario_id WHERE i.producto_id=? AND i.vendedor_id=? ORDER BY i.fecha DESC");
+            $st = $conexion->prepare("SELECT u.id AS usuario_id, u.usuario, i.fecha FROM intereses i JOIN usuarios u ON u.id=i.usuario_id WHERE i.producto_id=? AND i.vendedor_id=? ORDER BY i.fecha DESC");
             $st->execute([(int)$producto["id"], (int)$_SESSION["usuario_id"]]);
             $personasInteresadas = $st->fetchAll(PDO::FETCH_ASSOC);
         }
@@ -197,7 +197,7 @@ if ($producto) {
  <article class="detalle-contenido">
   <div class="detalle-cabecera"><div><span class="etiqueta">Producto #<?= (int)$producto["id"] ?></span>
    <h1><?=h($producto["titulo"])?></h1><p class="precio-detalle">Precio: <?=number_format((float)$producto["precio"],2,",",".")?></p>
-   <p class="autor-contenido">Publicado por <?=h($producto["autor"] ?: "Usuario")?></p></div>
+   <p class="autor-contenido">Publicado por <?php if(!empty($producto["usuario_id"])): ?><a href="vendedor.php?id=<?=(int)$producto["usuario_id"]?>"><?=h($producto["autor"] ?: "Ver vendedor")?></a><?php else: ?><?=h($producto["autor"] ?: "Usuario")?><?php endif; ?></p></div>
    <div class="acciones-contenido"><a class="boton boton-secundario" href="vendedor.php?id=<?=(int)$producto["usuario_id"]?>">Ver información del vendedor</a>
    <a class="boton boton-secundario" href="index.php">Volver al catálogo</a></div></div>
   <?php if($imagenes): ?><div class="galeria"><?php foreach($imagenes as $imagen): ?>
@@ -232,7 +232,7 @@ if ($producto) {
   <p>Esta lista solo es visible para ti, como vendedor de este producto.</p>
   <?php if(!$personasInteresadas): ?><p class="comentarios-vacios">Todavía no hay personas interesadas en este producto.</p>
   <?php else: ?><div class="lista-notificaciones"><?php foreach($personasInteresadas as $personaInteresada): ?>
-   <article class="notificacion-item"><div class="notificacion-meta"><strong><?=h($personaInteresada["usuario"])?></strong><time><?=h($personaInteresada["fecha"])?></time></div></article>
+   <article class="notificacion-item"><div class="notificacion-meta"><strong><a href="vendedor.php?id=<?=(int)$personaInteresada["usuario_id"]?>"><?=h($personaInteresada["usuario"])?></a></strong><time><?=h($personaInteresada["fecha"])?></time></div><a class="boton boton-enviar-mensaje" href="mi_cuenta.php?tab=mensajes&amp;para=<?=rawurlencode($personaInteresada["usuario"])?>">Enviar mensaje</a></article>
   <?php endforeach; ?></div><?php endif; ?>
  </section>
  <?php endif; ?>
