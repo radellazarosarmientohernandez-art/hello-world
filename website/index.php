@@ -9,6 +9,7 @@ if ($autenticado) { $qNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensaj
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 $producto = null; $imagenes = []; $productos = []; $errorCatalogo = false;
 $q = trim($_GET["q"] ?? "");
+$vendedor = trim($_GET["vendedor"] ?? "");
 $desde = trim($_GET["desde"] ?? "");
 $hasta = trim($_GET["hasta"] ?? "");
 $precioMin = trim($_GET["precio_min"] ?? "");
@@ -33,7 +34,8 @@ try {
   } else http_response_code(404);
  } else {
   $where=[]; $params=[];
-  if ($q!=="") { $where[]="(c.titulo LIKE ? OR c.descripcion LIKE ? OR u.usuario LIKE ?)"; $term="%".$q."%"; array_push($params,$term,$term,$term); }
+  if ($q!=="") { $where[]="(c.titulo LIKE ? OR c.descripcion LIKE ?)"; $term="%".$q."%"; array_push($params,$term,$term); }
+  if ($vendedor!=="") { $where[]="u.usuario LIKE ?"; $params[]="%".$vendedor."%"; }
   if ($desde!=="") { $where[]="DATE(c.fecha_actualizacion)>=?"; $params[]=$desde; }
   if ($hasta!=="") { $where[]="DATE(c.fecha_actualizacion)<=?"; $params[]=$hasta; }
   if ($precioMin!=="" && is_numeric($precioMin)) { $where[]="c.precio>=?"; $params[]=(float)$precioMin; }
@@ -51,7 +53,7 @@ try {
 <html lang="es"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $producto ? h($producto["titulo"]) : "Catálogo de productos" ?> - Mi sitio web</title>
-<link rel="stylesheet" href="styles/estilos.css?v=3">
+<link rel="stylesheet" href="styles/estilos.css?v=4">
 </head><body class="catalogo-body">
 <header class="header"><div class="header-principal">
  <h2><a class="marca" href="index.php"><?= $autenticado ? "¡Bienvenido, ".h($_SESSION["usuario"])."!" : "Mi sitio web" ?></a></h2>
@@ -88,7 +90,7 @@ try {
  </article>
 <?php elseif(!$productos): ?>
  <form class="filtros-catalogo" method="GET" action="index.php">
-  <input type="search" name="q" placeholder="Buscar productos..." value="<?=h($q)?>">
+  <input type="search" name="q" placeholder="Buscar productos..." value="<?=h($q)?>"><input type="search" name="vendedor" placeholder="Vendedor" aria-label="Vendedor" value="<?=h($vendedor)?>">
   <input type="date" name="desde" aria-label="Desde" value="<?=h($desde)?>"><input type="date" name="hasta" aria-label="Hasta" value="<?=h($hasta)?>">
   <input type="number" name="precio_min" min="0" step="0.01" placeholder="Precio mínimo" value="<?=h($precioMin)?>">
   <input type="number" name="precio_max" min="0" step="0.01" placeholder="Precio máximo" value="<?=h($precioMax)?>">
@@ -98,7 +100,7 @@ try {
  <section class="estado-vacio"><h2>No hay productos que coincidan</h2><p>Prueba con otros términos o modifica los filtros.</p></section>
 <?php else: ?>
  <form class="filtros-catalogo" method="GET" action="index.php">
-  <input type="search" name="q" placeholder="Buscar por título, descripción o vendedor..." value="<?=h($q)?>">
+  <input type="search" name="q" placeholder="Buscar por título o descripción..." value="<?=h($q)?>"><input type="search" name="vendedor" placeholder="Vendedor" aria-label="Vendedor" value="<?=h($vendedor)?>">
   <input type="date" name="desde" aria-label="Fecha desde" value="<?=h($desde)?>"><input type="date" name="hasta" aria-label="Fecha hasta" value="<?=h($hasta)?>">
   <input type="number" name="precio_min" min="0" step="0.01" placeholder="Precio mínimo" value="<?=h($precioMin)?>">
   <input type="number" name="precio_max" min="0" step="0.01" placeholder="Precio máximo" value="<?=h($precioMax)?>">
