@@ -2,8 +2,19 @@
 session_start();
 require_once "conexion.php";
 
+function destinoSeguro($destino) {
+    $destino = (string)$destino;
+    // Solo se permite volver al detalle de un producto del catálogo.
+    if (preg_match('/^index\.php\?id=[1-9][0-9]*(?:#interes)?$/', $destino)) {
+        return $destino;
+    }
+    return "mi_cuenta.php";
+}
+
+$destinoRetorno = destinoSeguro($_POST["return"] ?? $_GET["return"] ?? "");
+
 if (isset($_SESSION["usuario_id"], $_SESSION["usuario"])) {
-    header("Location: mi_cuenta.php");
+    header("Location: " . $destinoRetorno);
     exit;
 }
 
@@ -37,7 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $_SESSION["usuario"] = $datos["usuario"];
         $_SESSION["rol"] = $datos["rol"];
         $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-        header("Location: mi_cuenta.php");
+        header("Location: " . $destinoRetorno);
         exit;
     }
 
@@ -60,6 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <form method="POST">
         <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
+        <input type="hidden" name="return" value="<?= h($destinoRetorno) ?>">
         <label for="usuario">Usuario</label>
         <input id="usuario" type="text" name="usuario" required maxlength="50" autocomplete="username" value="<?= h($usuario) ?>">
         <label for="password">Contraseña</label>
