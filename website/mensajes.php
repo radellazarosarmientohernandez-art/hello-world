@@ -2,6 +2,7 @@
 session_start();require_once "conexion.php";
 if(!isset($_SESSION["usuario_id"])){header("Location: login.php");exit;}
 function h($v){return htmlspecialchars((string)$v,ENT_QUOTES,"UTF-8");}
+function longitudTexto($texto){return function_exists("mb_strlen")?mb_strlen($texto,"UTF-8"):strlen($texto);}
 $yo=(int)$_SESSION["usuario_id"];
 if(empty($_SESSION["csrf_token"]))$_SESSION["csrf_token"]=bin2hex(random_bytes(32));
 $error="";$destino=filter_input(INPUT_GET,"para",FILTER_UNSAFE_RAW);$destino=trim((string)$destino);
@@ -16,7 +17,7 @@ if($_SERVER["REQUEST_METHOD"]==="POST"){
   header("Location: mensajes.php");exit;
  }
  $destId=filter_var($_POST["destinatario_id"]??null,FILTER_VALIDATE_INT);$texto=trim($_POST["mensaje"]??"");
- if(!$destId||$destId===$yo||$texto===""||mb_strlen($texto)>5000)$error="Selecciona un destinatario y escribe un mensaje de hasta 5000 caracteres.";
+ if(!$destId||$destId===$yo||$texto===""||longitudTexto($texto)>5000)$error="Selecciona un destinatario y escribe un mensaje de hasta 5000 caracteres.";
  else{$q=$conexion->prepare("SELECT id FROM usuarios WHERE id=?");$q->execute([$destId]);if(!$q->fetchColumn())$error="El usuario seleccionado no existe.";else{$q=$conexion->prepare("INSERT INTO mensajes(remitente_id,destinatario_id,mensaje) VALUES(?,?,?)");$q->execute([$yo,$destId,$texto]);header("Location: mensajes.php?conversacion=".$destId);exit;}}
 }
 $destId=filter_input(INPUT_GET,"conversacion",FILTER_VALIDATE_INT);
