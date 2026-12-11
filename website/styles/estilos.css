@@ -759,21 +759,63 @@ button,
     letter-spacing: 0;
 }
 
-/* Tipografía uniforme: el sitio no utiliza texto en negrita. */
-*,
-*::before,
-*::after {
-    font-weight: 400 !important;
+/* Jerarquía tipográfica equilibrada y legible en todas las páginas */
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-weight: 400;
 }
 
-b,
-strong,
-th,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    font-weight: 400 !important;
+/* Texto general, valores y datos: peso normal */
+p, li, td, dd, small, .descripcion-detalle, .autor-contenido,
+.tarjeta-pie, .fecha-contenido, input, textarea, select {
+    font-weight: 400;
+}
+
+/* Etiquetas de formularios: énfasis moderado, sin negrita pesada */
+label,
+.filtro-campo > span,
+.tabla-usuarios th,
+.separador-formulario,
+.campo-obligatorio {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: #294b48;
+}
+
+/* Títulos: se distinguen por tamaño y tipografía, no por grosor */
+h1, h2, h3, h4, h5, h6,
+.catalogo-titulo,
+.catalogo-cabecera h1,
+.detalle-cabecera h1,
+.seccion-cabecera h1,
+.perfil-cabecera h2,
+.cuenta-lista-cabecera h2,
+.tarjeta-cuerpo h2 {
+    font-weight: 500;
+}
+
+/* Acciones y controles: peso medio y lectura clara */
+button, .boton, .header .boton-cabecera, .header .logout,
+.busqueda-lateral > summary,
+.contacto-mensaje,
+.perfil-detalles summary,
+.login-container .enlace-volver {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+/* Los datos que necesitan énfasis conservan contraste sin verse pesados */
+strong, b,
+.precio-producto, .precio-detalle,
+.sesion-identidad .usuario-sesion strong,
+.burbuja-mensaje strong {
+    font-weight: 600;
+}
+
+.etiqueta, .header > .etiqueta, .header .rol-usuario,
+.contador-notificaciones, .contador-contacto {
+    font-weight: 600;
 }
