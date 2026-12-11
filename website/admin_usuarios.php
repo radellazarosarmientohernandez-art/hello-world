@@ -9,7 +9,7 @@ if ($_SERVER["REQUEST_METHOD"]==="POST") {
  $uid=filter_var($_POST["usuario_id"]??null,FILTER_VALIDATE_INT);
  if (!$uid || $uid===(int)$_SESSION["usuario_id"]) $error="No puedes eliminar tu propia cuenta.";
  else {
-  $q=$conexion->prepare("SELECT id,usuario,rol FROM usuarios WHERE id=?");$q->execute([$uid]);$u=$q->fetch(PDO::FETCH_ASSOC);
+  $q=$conexion->prepare("SELECT id,usuario,rol,foto_perfil FROM usuarios WHERE id=?");$q->execute([$uid]);$u=$q->fetch(PDO::FETCH_ASSOC);
   if (!$u || $u["rol"]==="admin") $error="Solo se pueden eliminar cuentas de miembros.";
   else {
    $q=$conexion->prepare("SELECT ci.imagen FROM contenido_imagenes ci INNER JOIN contenido c ON c.id=ci.contenido_id WHERE c.usuario_id=?");$q->execute([$uid]);$archivos=$q->fetchAll(PDO::FETCH_COLUMN);
@@ -20,6 +20,7 @@ if ($_SERVER["REQUEST_METHOD"]==="POST") {
     $conexion->commit();
     foreach(array_unique($archivos) as $f){$q=$conexion->prepare("SELECT COUNT(*) FROM contenido_imagenes WHERE imagen=?");$q->execute([$f]);if((int)$q->fetchColumn()===0){$p=__DIR__."/uploads/".basename($f);if(is_file($p))unlink($p);}}
     $mensaje="El usuario y sus productos se eliminaron correctamente.";
+    if(!empty($u["foto_perfil"])){$foto=__DIR__."/uploads/perfiles/".basename($u["foto_perfil"]);if(is_file($foto))unlink($foto);}
    } catch(Throwable $e){if($conexion->inTransaction())$conexion->rollBack();error_log($e->getMessage());$error="No se pudo eliminar el usuario.";}
   }
  }
