@@ -18,24 +18,55 @@ $procesadas = 0;
 $omitidas = 0;
 $antes = 0;
 $despues = 0;
+$motivos = [];
+$formatos = [];
 $directorio = __DIR__ . "/uploads/";
+$gdDisponible = extension_loaded("gd");
 
 foreach ($nombres as $nombre) {
     $archivo = basename((string)$nombre);
-    if ($archivo === "" || $archivo !== (string)$nombre) { $omitidas++; continue; }
+    if ($archivo === "" || $archivo !== (string)$nombre) {
+        $omitidas++;
+        $motivos["Nombre de archivo no válido"] = ($motivos["Nombre de archivo no válido"] ?? 0) + 1;
+        continue;
+    }
     $ruta = $directorio . $archivo;
-    if (!is_file($ruta)) { $omitidas++; continue; }
+    if (!is_file($ruta)) {
+        $omitidas++;
+        $motivos["Archivo no encontrado en uploads"] = ($motivos["Archivo no encontrado en uploads"] ?? 0) + 1;
+        continue;
+    }
 
-    $antes += (int)filesize($ruta);
+    $bytesAntes = (int)filesize($ruta);
+    $antes += $bytesAntes;
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime = finfo_file($finfo, $ruta);
     finfo_close($finfo);
+    $formatos[$mime] = ($formatos[$mime] ?? 0) + 1;
 
-    if (optimizarImagen($ruta, $ruta, $mime)) {
-        $procesadas++;
+    if (!$gdDisponible) {
+        $motivo = "Extensión GD no disponible en PHP";
+    } elseif (!in_array($mime, ["image/jpeg", "image/png", "image/webp"], true)) {
+        $motivo = "Formato no compatible: " . $mime;
     } else {
-        $omitidas++;
+        $info = @getimagesize($ruta);
+        if (!$info) {
+            $motivo = "No se pudieron leer las dimensiones";
+        } else {
+            $motivo = "No se pudo procesar con GD (permisos o funciones de imagen)";
+            if (optimizarImagen($ruta, $ruta, $mime)) {
+                $procesadas++;
+                $despues += (int)filesize($ruta);
+                continue;
+            }
+            if ($info[0] <= 1600 && $info[1] <= 1600) {
+                $motivo = "No se obtuvo una reducción de tamaño";
+            }
+        }
     }
+
+    $omitidas++;
+    $motivos[$motivo] = ($motivos[$motivo] ?? 0) + 1;
     $despues += (int)filesize($ruta);
 }
 
@@ -48,19 +79,36 @@ function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Optimización de imágenes</title>
+<title>Diagnóstico y optimización de imágenes</title>
 <link rel="stylesheet" href="styles/estilos.css">
 </head>
 <body>
 <main class="pagina">
 <section class="panel-formulario">
-<h1>Optimización de imágenes completada</h1>
+<h1>Diagnóstico y optimización de imágenes</h1>
+<p>Extensión GD disponible: <strong><?= $gdDisponible ? "Sí" : "No" ?></strong></p>
 <p>Imágenes optimizadas: <strong><?= $procesadas ?></strong></p>
-<p>Imágenes omitidas o que ya estaban optimizadas: <strong><?= $omitidas ?></strong></p>
+<p>Imágenes no optimizadas: <strong><?= $omitidas ?></strong></p>
+<h2>Motivos de omisión</h2>
+<?php if ($motivos): ?>
+<ul>
+<?php foreach ($motivos as $motivo => $cantidad): ?>
+<li><?= h($motivo) ?>: <strong><?= (int)$cantidad ?></strong></li>
+<?php endforeach; ?>
+</ul>
+<?php else: ?>
+<p>No hubo omisiones.</p>
+<?php endif; ?>
+<h2>Formatos encontrados</h2>
+<ul>
+<?php foreach ($formatos as $formato => $cantidad): ?>
+<li><?= h($formato) ?>: <strong><?= (int)$cantidad ?></strong></li>
+<?php endforeach; ?>
+</ul>
 <p>Tamaño antes: <strong><?= number_format($antes / 1048576, 2) ?> MB</strong></p>
 <p>Tamaño después: <strong><?= number_format($despues / 1048576, 2) ?> MB</strong></p>
 <p>Espacio ahorrado: <strong><?= number_format($ahorro / 1048576, 2) ?> MB (<?= $porcentaje ?> %)</strong></p>
-<p>Se conservaron los nombres de los archivos y las referencias de la base de datos.</p>
+<p>Los nombres de archivo y las referencias de la base de datos se conservan.</p>
 <a class="boton" href="mi_cuenta.php">Volver a mi cuenta</a>
 </section>
 </main>
