@@ -666,3 +666,38 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
  color:#fff;background:#e65e50;border:1px solid #fff;border-radius:999px;
  font-size:10px;font-weight:900;line-height:1
 }
+
+
+/* Formulario de búsqueda del catálogo: bloques ordenados y adaptables */
+.filtros-catalogo{
+ display:grid;grid-template-columns:1fr;gap:18px;margin:0 0 28px;padding:22px;
+ background:#fff;border:1px solid var(--line);border-radius:8px;
+ box-shadow:0 8px 24px rgba(20,48,39,.05)
+}
+.filtros-bloque{display:grid;gap:14px}
+.filtros-busqueda{grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr)}
+.filtros-opciones{grid-template-columns:repeat(4,minmax(0,1fr))}
+.filtro-campo{display:flex;min-width:0;flex-direction:column;gap:7px}
+.filtro-campo>span{font-size:11px;font-weight:800;letter-spacing:.045em;color:var(--ink);text-transform:uppercase}
+.filtros-catalogo input,.filtros-catalogo select{
+ width:100%;min-width:0;min-height:44px;padding:10px 12px;color:var(--ink);
+ background:#f7faf8;border:1px solid #dce6e0;border-radius:5px;font:inherit;font-size:13px
+}
+.filtros-catalogo input:focus,.filtros-catalogo select:focus{
+ outline:2px solid rgba(23,126,105,.2);border-color:var(--primary,#177e69)
+}
+.filtros-acciones{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-top:15px;border-top:1px solid var(--line)}
+.filtro-orden{width:min(340px,42%)}
+.filtros-botones{display:flex;align-items:center;gap:10px}
+.filtros-catalogo button,.filtros-catalogo .boton{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 22px;white-space:nowrap}
+@media(max-width:850px){
+ .filtros-opciones{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .filtros-catalogo{padding:15px;gap:15px}
+ .filtros-busqueda,.filtros-opciones{grid-template-columns:1fr}
+ .filtros-acciones{align-items:stretch;flex-direction:column}
+ .filtro-orden{width:100%}
+ .filtros-botones{display:grid;grid-template-columns:1fr 1fr}
+ .filtros-catalogo button,.filtros-catalogo .boton{width:100%;padding:0 10px}
+}
