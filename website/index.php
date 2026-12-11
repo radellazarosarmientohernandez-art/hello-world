@@ -90,7 +90,19 @@ if ($producto && $_SERVER["REQUEST_METHOD"] === "POST") {
         exit("Formulario caducado. Recarga la página e inténtalo de nuevo.");
     }
     $accion = $_POST["accion"] ?? "";
-    if ($accion === "comentar") {
+    if ($accion === "eliminar_comentario") {
+        if (!$esAdmin) {
+            http_response_code(403);
+            exit("No tienes permiso para eliminar comentarios.");
+        }
+        $comentarioId = filter_var($_POST["comentario_id"] ?? null, FILTER_VALIDATE_INT);
+        if ($comentarioId) {
+            $st = $conexion->prepare("DELETE FROM comentarios WHERE id = ? AND producto_id = ?");
+            $st->execute([$comentarioId, (int)$producto["id"]]);
+        }
+        header("Location: index.php?id=".(int)$producto["id"]."#comentarios");
+        exit;
+    } elseif ($accion === "comentar") {
         $texto = trim((string)($_POST["comentario"] ?? ""));
         $longitud = function_exists("mb_strlen") ? mb_strlen($texto, "UTF-8") : strlen($texto);
         if ($texto === "" || $longitud > 2000) {
@@ -257,7 +269,7 @@ if ($producto) {
   </form>
   <?php if(!$comentarios): ?><p class="comentarios-vacios">Todavía no hay comentarios. Sé el primero en comentar.</p>
   <?php else: ?><div class="lista-comentarios"><?php foreach($comentarios as $comentario): ?>
-   <article class="comentario"><div class="comentario-meta"><strong><?=h($comentario["nombre"] ?: "Anónimo")?></strong><time><?=h($comentario["fecha"])?></time></div><p><?=nl2br(h($comentario["comentario"]))?></p></article>
+   <article class="comentario"><div class="comentario-meta"><strong><?=h($comentario["nombre"] ?: "Anónimo")?></strong><time><?=h($comentario["fecha"])?></time></div><p><?=nl2br(h($comentario["comentario"]))?></p><?php if($esAdmin): ?><form method="post" class="acciones-comentario" onsubmit="return confirm('¿Eliminar este comentario? Esta acción no se puede deshacer.');"><input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="eliminar_comentario"><input type="hidden" name="comentario_id" value="<?=(int)$comentario["id"]?>"><button class="boton boton-peligro" type="submit">Eliminar comentario</button></form><?php endif; ?></article>
   <?php endforeach; ?></div><?php endif; ?>
  </section>
 <?php elseif(!$errorCatalogo && !$producto): ?>
