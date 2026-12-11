@@ -12,6 +12,8 @@ function inicialUsuario($usuario) {
 $autenticado = isset($_SESSION["usuario_id"], $_SESSION["usuario"]);
 $esAdmin = $autenticado && (($_SESSION["rol"] ?? "") === "admin");
 $mensajesNoLeidos = 0;
+$notificacionesNoLeidas = 0;
+$actividadesNoLeidas = 0;
 if ($autenticado) {
     try {
         $qNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id = ? AND leido = 0");
@@ -21,6 +23,15 @@ if ($autenticado) {
         // El contador no debe impedir que el catálogo se muestre.
         error_log("No se pudo consultar el contador de mensajes: " . $e->getMessage());
     }
+    try {
+        $qAvisos = $conexion->prepare("SELECT COUNT(*) FROM mensajes_visitantes WHERE vendedor_id = ? AND leido = 0");
+        $qAvisos->execute([(int)$_SESSION["usuario_id"]]);
+        $notificacionesNoLeidas = (int)$qAvisos->fetchColumn();
+    } catch (Throwable $e) {
+        // La tabla puede no estar disponible hasta aplicar la migración.
+        error_log("No se pudo consultar el contador de notificaciones: " . $e->getMessage());
+    }
+    $actividadesNoLeidas = $mensajesNoLeidos + $notificacionesNoLeidas;
 }
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 $producto = null; $imagenes = []; $productos = []; $errorCatalogo = false;
@@ -162,8 +173,7 @@ if ($producto) {
  <nav class="header-usuario" aria-label="Navegación de usuario">
  <?php if($autenticado): ?>
   <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(inicialUsuario($_SESSION["usuario"]))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?= $esAdmin?"Administrador":"Miembro" ?></small></span></span></span>
-  <a class="boton boton-cabecera" href="mi_cuenta.php">Mi cuenta</a>
-  <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mi_cuenta.php?tab=notificaciones"><span class="icono-mensajes" aria-hidden="true">✉</span> Notificaciones<?php if($mensajesNoLeidos>0): ?><span class="contador-notificaciones"><?= $mensajesNoLeidos>99?"99+":$mensajesNoLeidos ?></span><?php endif; ?></a>
+  <a class="boton boton-cabecera boton-cuenta-actividad" href="mi_cuenta.php">Mi cuenta<?php if($actividadesNoLeidas>0): ?><span class="contador-notificaciones" aria-label="<?= $actividadesNoLeidas ?> actividades sin leer"><?= $actividadesNoLeidas>99?"99+":$actividadesNoLeidas ?></span><?php endif; ?></a>
   <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
  <?php else: ?>
   <a class="boton boton-cabecera boton-cabecera-secundario" href="login.php">Iniciar sesión</a>
