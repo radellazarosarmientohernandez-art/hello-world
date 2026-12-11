@@ -232,7 +232,7 @@ if ($producto) {
   <p>Esta lista solo es visible para ti, como vendedor de este producto.</p>
   <?php if(!$personasInteresadas): ?><p class="comentarios-vacios">Todavía no hay personas interesadas en este producto.</p>
   <?php else: ?><div class="lista-notificaciones"><?php foreach($personasInteresadas as $personaInteresada): ?>
-   <article class="notificacion-item"><div class="notificacion-meta"><strong><a href="vendedor.php?id=<?=(int)$personaInteresada["usuario_id"]?>"><?=h($personaInteresada["usuario"])?></a></strong><time><?=h($personaInteresada["fecha"])?></time></div><a class="boton boton-enviar-mensaje" href="mi_cuenta.php?tab=mensajes&amp;para=<?=rawurlencode($personaInteresada["usuario"])?>">Enviar mensaje</a></article>
+   <article class="notificacion-item"><div class="notificacion-meta"><strong><a href="vendedor.php?id=<?=(int)$personaInteresada["usuario_id"]?>"><?=h($personaInteresada["usuario"])?></a></strong><time><?=h($personaInteresada["fecha"])?></time></div></article>
   <?php endforeach; ?></div><?php endif; ?>
  </section>
  <?php endif; ?>
