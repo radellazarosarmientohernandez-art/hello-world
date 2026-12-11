@@ -357,7 +357,7 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
             <?php if (!empty($perfil["foto_perfil"])): ?>
                 <img class="foto-perfil" src="uploads/perfiles/<?= rawurlencode(basename($perfil["foto_perfil"])) ?>" alt="Foto de perfil">
             <?php else: ?><div class="foto-perfil foto-perfil-vacia"><?= h(inicialUsuario($perfil["usuario"])) ?></div><?php endif; ?>
-            <div><span class="etiqueta">Perfil de usuario</span><h2><?= h($perfil["nombre_completo"] ?: $perfil["usuario"]) ?></h2><p>@<?= h($perfil["usuario"]) ?></p></div>
+            <div><span class="etiqueta">Perfil de usuario</span><h2><?= h($perfil["nombre_completo"] ?: $perfil["usuario"]) ?></h2><p>@<?= h($perfil["usuario"]) ?></p><a class="boton boton-secundario" href="vendedor.php?id=<?= (int)$usuarioId ?>">Ver mi perfil público</a></div>
         </div>
         <details class="perfil-detalles">
             <summary>Modificar información del perfil</summary>
