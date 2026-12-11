@@ -2,10 +2,25 @@
 session_start();
 require_once "conexion.php";
 function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
+function inicialUsuario($usuario) {
+    $usuario = (string)$usuario;
+    if ($usuario === "") return "?";
+    $inicial = function_exists("mb_substr") ? mb_substr($usuario, 0, 1, "UTF-8") : substr($usuario, 0, 1);
+    return function_exists("mb_strtoupper") ? mb_strtoupper($inicial, "UTF-8") : strtoupper($inicial);
+}
 $autenticado = isset($_SESSION["usuario_id"], $_SESSION["usuario"]);
 $esAdmin = $autenticado && (($_SESSION["rol"] ?? "") === "admin");
 $mensajesNoLeidos = 0;
-if ($autenticado) { $qNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id=? AND leido=0"); $qNoLeidos->execute([(int)$_SESSION["usuario_id"]]); $mensajesNoLeidos = (int)$qNoLeidos->fetchColumn(); }
+if ($autenticado) {
+    try {
+        $qNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id = ? AND leido = 0");
+        $qNoLeidos->execute([(int)$_SESSION["usuario_id"]]);
+        $mensajesNoLeidos = (int)$qNoLeidos->fetchColumn();
+    } catch (Throwable $e) {
+        // El contador no debe impedir que el catálogo se muestre.
+        error_log("No se pudo consultar el contador de mensajes: " . $e->getMessage());
+    }
+}
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 $producto = null; $imagenes = []; $productos = []; $errorCatalogo = false;
 $q = trim($_GET["q"] ?? "");
@@ -59,7 +74,7 @@ try {
  <h2><a class="marca" href="index.php"><?= $autenticado ? "¡Bienvenido, ".h($_SESSION["usuario"])."!" : "Mi sitio web" ?></a></h2>
  <nav class="header-usuario" aria-label="Navegación de usuario">
  <?php if($autenticado): ?>
-  <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(mb_strtoupper(mb_substr($_SESSION["usuario"],0,1)))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?= $esAdmin?"Administrador":"Miembro" ?></small></span></span></span>
+  <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(inicialUsuario($_SESSION["usuario"]))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?= $esAdmin?"Administrador":"Miembro" ?></small></span></span></span>
   <a class="boton boton-cabecera" href="mi_cuenta.php">Mi cuenta</a>
   <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if($mensajesNoLeidos>0): ?><span class="contador-notificaciones"><?= $mensajesNoLeidos>99?"99+":$mensajesNoLeidos ?></span><?php endif; ?></a>
   <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
