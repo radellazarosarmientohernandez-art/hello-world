@@ -40,7 +40,7 @@ $ordenes = [
 if (!isset($ordenes[$orden])) $orden="recientes";
 try {
  if ($id) {
-  $sql="SELECT c.id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor
+  $sql="SELECT c.id,c.usuario_id,c.titulo,c.descripcion,c.precio,c.fecha_actualizacion,u.usuario AS autor
         FROM contenido c LEFT JOIN usuarios u ON u.id=c.usuario_id WHERE c.id=? LIMIT 1";
   $st=$conexion->prepare($sql); $st->execute([$id]); $producto=$st->fetch(PDO::FETCH_ASSOC);
   if ($producto) {
@@ -95,7 +95,7 @@ try {
   <div class="detalle-cabecera"><div><span class="etiqueta">Producto #<?= (int)$producto["id"] ?></span>
    <h1><?=h($producto["titulo"])?></h1><p class="precio-detalle">Precio: <?=number_format((float)$producto["precio"],2,",",".")?></p>
    <p class="autor-contenido">Publicado por <?=h($producto["autor"] ?: "Usuario")?></p></div>
-   <div class="acciones-contenido"><?php if($autenticado): ?><a class="boton" href="mensajes.php?para=<?=urlencode($producto["autor"] ?? "")?>">Contactar al vendedor</a><?php endif; ?>
+   <div class="acciones-contenido"><a class="boton boton-secundario" href="vendedor.php?id=<?=(int)$producto["usuario_id"]?>">Ver información del vendedor</a><?php if($autenticado && (int)$producto["usuario_id"] !== (int)$_SESSION["usuario_id"]): ?><a class="boton" href="mensajes.php?para=<?=urlencode($producto["autor"] ?? "")?>">Enviar mensaje</a><?php endif; ?>
    <a class="boton boton-secundario" href="index.php">Volver al catálogo</a></div></div>
   <?php if($imagenes): ?><div class="galeria"><?php foreach($imagenes as $imagen): ?>
    <a class="imagen-galeria" href="uploads/<?=rawurlencode(basename($imagen))?>" target="_blank" rel="noopener"><img src="uploads/<?=rawurlencode(basename($imagen))?>" alt="<?=h($producto["titulo"])?>"></a>
