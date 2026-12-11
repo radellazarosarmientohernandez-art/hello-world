@@ -56,7 +56,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <section class="login-container">
     <a class="enlace-volver" href="index.php">← Volver al catálogo</a>
     <h1>Galantis Shop</h1>
-    <p class="marca-autor">Radel Lázaro Sarmiento Hernández</p>
     <p>Inicia sesión para gestionar tus productos.</p>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <form method="POST">
@@ -69,5 +68,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </form>
     <p class="texto-alternativo">¿Todavía no tienes cuenta? <a href="registro.php">Regístrate</a>.</p>
 </section>
+<footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer>
 </body>
 </html>
