@@ -122,18 +122,6 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 <?php if(!$intereses): ?><p class="ayuda-formulario">Todavía no hay personas interesadas en tus productos.</p><?php else: ?><div class="lista-notificaciones"><?php foreach($intereses as $i): ?><article class="notificacion-item"><div class="notificacion-meta"><strong><?=h($i["usuario"])?></strong><time><?=h($i["fecha"])?></time></div><p>Está interesado en <a href="index.php?id=<?=(int)$i["producto_id"]?>"><?=h($i["titulo"])?></a>.</p></article><?php endforeach; ?></div><?php endif; ?></section>
 <?php endif; ?>
 <?php else: ?>
-<section class="panel-formulario panel-notificaciones"><h2>Mensajes de visitantes</h2><p class="ayuda-formulario"><?=$notificacionesNoLeidas?> mensaje(s) sin leer.</p>
-<?php if(!$mensajesVisitantes): ?><p class="ayuda-formulario">Todavía no has recibido mensajes de visitantes.</p><?php else: ?>
-<div class="lista-notificaciones"><?php foreach($mensajesVisitantes as $m): ?><article class="notificacion-item">
-<div class="notificacion-meta"><strong><?=h($m["contacto"]?$m["nombre"]:"Anónimo")?></strong><time><?=h($m["fecha_envio"])?></time><?php if(!(int)$m["leido"]): ?><span class="estado-interes">Nuevo</span><?php endif; ?></div>
-<p><b>Producto:</b> <a href="index.php?id=<?=(int)$m["producto_id"]?>"><?=h($m["titulo"])?></a></p><p><?=nl2br(h($m["mensaje"]))?></p>
-<?php if($m["contacto"]): ?><p><b>Contacto para responder:</b> <?php if(filter_var($m["contacto"],FILTER_VALIDATE_EMAIL)): ?><a href="mailto:<?=h($m["contacto"])?>"><?=h($m["contacto"])?></a><?php else: ?><a href="tel:<?=h(preg_replace('/[^0-9+]/','',$m["contacto"]))?>"><?=h($m["contacto"])?></a><?php endif; ?></p><?php else: ?><p class="texto-anonimo">Este visitante no dejó datos de contacto. El mensaje es anónimo y no admite respuesta directa.</p><?php endif; ?>
-<?php if(!(int)$m["leido"]): ?><form method="post"><input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>"><input type="hidden" name="accion" value="marcar_visitante_leido"><input type="hidden" name="mensaje_id" value="<?=(int)$m["id"]?>"><button class="boton boton-secundario" type="submit">Marcar como leído</button></form><?php endif; ?>
-</article><?php endforeach; ?></div><?php endif; ?></section>
-<section class="panel-formulario panel-notificaciones"><h2>Usuarios interesados</h2><p class="ayuda-formulario">Personas registradas que han indicado interés en tus productos.</p>
-<?php if(!$intereses): ?><p class="ayuda-formulario">Todavía no hay usuarios interesados.</p><?php else: ?><div class="lista-notificaciones"><?php foreach($intereses as $i): ?><article class="notificacion-item"><div class="notificacion-meta"><strong><?=h($i["usuario"])?></strong><time><?=h($i["fecha"])?></time></div><p>Está interesado en <a href="index.php?id=<?=(int)$i["producto_id"]?>"><?=h($i["titulo"])?></a>.</p></article><?php endforeach; ?></div><?php endif; ?></section>
-<?php endif; ?>
-<?php else: ?>
 <?php if($error):?><div class="error"><?=h($error)?></div><?php endif;?>
 <?php if(!empty($errorNotificaciones)): ?><div class="error"><?=h($errorNotificaciones)?></div><?php else: ?>
 <section class="panel-formulario panel-notificaciones"><h2>Mensajes de visitantes</h2><p class="ayuda-formulario"><?=$notificacionesNoLeidas?> mensaje(s) sin leer.</p>
