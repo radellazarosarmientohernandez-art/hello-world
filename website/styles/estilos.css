@@ -634,3 +634,15 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
  .sesion-identidad .usuario-sesion{justify-content:center}
  .header-usuario .contador-notificaciones{min-width:18px;height:18px}
 }
+
+/* Organización de conversaciones y acción de eliminación */
+.subtitulo-contactos{margin:25px 0 10px;padding-top:18px;color:var(--muted);border-top:1px solid var(--line);font-size:11px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
+.contacto-sin-chat{color:#52645e;background:#f8faf8;border:1px dashed #d5e2da;font-weight:700}
+.contacto-sin-chat:hover,.contacto-sin-chat.activo{color:#fff;background:var(--green);border-color:var(--green)}
+.indicador-sin-chat{color:var(--green);font-size:9px;font-weight:900;text-transform:uppercase;white-space:nowrap}
+.contacto-sin-chat:hover .indicador-sin-chat,.contacto-sin-chat.activo .indicador-sin-chat{color:#d8f4e9}
+.cabecera-conversacion{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:15px;flex-wrap:wrap}
+.cabecera-conversacion h2{margin:0}
+.cabecera-conversacion form{margin:0}
+.form-enviar-mensaje .boton-eliminar-chat,.boton-eliminar-chat{width:auto;min-height:36px;margin:0;padding:8px 12px;font-size:10px}
+@media(max-width:600px){.cabecera-conversacion{align-items:stretch}.cabecera-conversacion .boton-eliminar-chat{width:100%}}
