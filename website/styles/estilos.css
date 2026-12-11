@@ -924,3 +924,37 @@ strong, b,
     .header .marca-texto > span { font-size: 22px; }
     .header .marca-texto small { font-size: 9px; }
 }
+
+
+/* Pie de página con crédito de autor */
+.site-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 24px;
+    flex-wrap: wrap;
+    width: min(1180px, 90%);
+    margin: 28px auto 0;
+    padding: 16px 0 20px;
+    border-top: 1px solid rgba(67, 105, 96, .18);
+    color: #58716b;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+.site-footer span:last-child {
+    color: #45635b;
+}
+.login-body .site-footer {
+    width: min(440px, 90%);
+    margin-top: 8px;
+}
+@media (max-width: 520px) {
+    .site-footer {
+        justify-content: center;
+        text-align: center;
+        flex-direction: column;
+        gap: 4px;
+        padding-top: 13px;
+    }
+}
