@@ -4,6 +4,8 @@ require_once "conexion.php";
 function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
 $autenticado = isset($_SESSION["usuario_id"], $_SESSION["usuario"]);
 $esAdmin = $autenticado && (($_SESSION["rol"] ?? "") === "admin");
+$mensajesNoLeidos = 0;
+if ($autenticado) { $qNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id=? AND leido=0"); $qNoLeidos->execute([(int)$_SESSION["usuario_id"]]); $mensajesNoLeidos = (int)$qNoLeidos->fetchColumn(); }
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 $producto = null; $imagenes = []; $productos = []; $errorCatalogo = false;
 $q = trim($_GET["q"] ?? "");
@@ -52,12 +54,12 @@ try {
 <link rel="stylesheet" href="styles/estilos.css?v=3">
 </head><body class="catalogo-body">
 <header class="header"><div class="header-principal">
- <h2><a class="marca" href="index.php">Mi sitio web</a></h2>
+ <h2><a class="marca" href="index.php"><?= $autenticado ? "¡Bienvenido, ".h($_SESSION["usuario"])."!" : "Mi sitio web" ?></a></h2>
  <nav class="header-usuario" aria-label="Navegación de usuario">
  <?php if($autenticado): ?>
-  <span>Hola, <?=h($_SESSION["usuario"])?></span><span class="rol-usuario"><?= $esAdmin?"Administrador":"Miembro" ?></span>
+  <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(mb_strtoupper(mb_substr($_SESSION["usuario"],0,1)))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?= $esAdmin?"Administrador":"Miembro" ?></small></span></span></span>
   <a class="boton boton-cabecera" href="mi_cuenta.php">Mi cuenta</a>
-  <a class="boton boton-cabecera boton-cabecera-secundario" href="mensajes.php">Mensajes</a>
+  <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if($mensajesNoLeidos>0): ?><span class="contador-notificaciones"><?= $mensajesNoLeidos>99?"99+":$mensajesNoLeidos ?></span><?php endif; ?></a>
   <a href="cerrar_sesion.php" class="logout">Cerrar sesión</a>
  <?php else: ?>
   <a class="boton boton-cabecera boton-cabecera-secundario" href="login.php">Iniciar sesión</a>
