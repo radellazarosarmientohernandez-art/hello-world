@@ -2,7 +2,7 @@
 session_start();
 require_once "conexion.php";
 
-if (isset($_SESSION["usuario"])) {
+if (isset($_SESSION["usuario_id"], $_SESSION["usuario"])) {
     header("Location: mi_cuenta.php");
     exit;
 }
