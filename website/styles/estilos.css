@@ -606,3 +606,31 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .burbuja-mensaje small{color:var(--muted);font-size:10px}.form-enviar-mensaje{margin-top:18px}.form-enviar-mensaje button{width:auto;margin-top:12px}
 @media(max-width:900px){.filtros-catalogo{grid-template-columns:repeat(2,minmax(0,1fr))}.filtros-catalogo input[type="search"]{grid-column:1/-1}}
 @media(max-width:600px){.filtros-catalogo{grid-template-columns:1fr;padding:13px}.filtros-catalogo input[type="search"]{grid-column:auto}.filtros-catalogo button,.filtros-catalogo .boton{width:100%}.mensajes-layout{grid-template-columns:1fr}.mensajes-layout aside{padding:0 0 16px;border-right:0;border-bottom:1px solid var(--line)}.burbuja-mensaje{max-width:95%}.tabla-usuarios{min-width:650px}}
+
+/* Identidad de sesión separada de las acciones de navegación */
+.sesion-identidad{
+ display:inline-flex;align-items:center;margin-right:9px;padding:4px 13px 4px 5px;
+ border-right:1px solid rgba(255,255,255,.28);
+}
+.sesion-identidad .usuario-sesion{gap:10px;padding:4px 12px 4px 4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:8px}
+.sesion-identidad .usuario-sesion>span:last-child{display:flex;flex-direction:column;gap:3px;text-align:left}
+.sesion-identidad .usuario-sesion strong{color:#fff;font-size:12px;font-weight:900;line-height:1.2}
+.sesion-identidad .usuario-sesion small{color:#bfe9d9;font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+.header .boton-mensajes{position:relative;gap:7px}
+.icono-mensajes{font-size:16px;line-height:1}
+.contador-notificaciones,.contador-contacto{
+ display:inline-flex;min-width:20px;height:20px;padding:0 6px;align-items:center;justify-content:center;
+ color:#fff;background:#e65e50;border:2px solid #fff;border-radius:999px;
+ font-size:10px;font-weight:900;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.18)
+}
+.contador-notificaciones{margin-left:2px}
+.contacto-mensaje{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.contador-contacto{flex:0 0 auto;min-width:22px;height:22px;border:0;background:#e65e50}
+@media(max-width:760px){
+ .sesion-identidad{margin-right:4px;padding-right:9px}
+}
+@media(max-width:520px){
+ .sesion-identidad{width:100%;margin:0 0 5px;padding:0 0 9px;justify-content:center;border-right:0;border-bottom:1px solid rgba(255,255,255,.25)}
+ .sesion-identidad .usuario-sesion{justify-content:center}
+ .header-usuario .contador-notificaciones{min-width:18px;height:18px}
+}
