@@ -819,3 +819,69 @@ strong, b,
 .contador-notificaciones, .contador-contacto {
     font-weight: 600;
 }
+
+
+/* Header más compacto: reduce altura y espacios sin ocultar la navegación */
+.header {
+    padding-top: 14px;
+    padding-bottom: 30px;
+    border-bottom-width: 3px;
+}
+.header-principal {
+    min-height: 40px;
+    margin-bottom: 25px;
+    gap: 16px;
+}
+.header .header-principal h2 {
+    font-size: 18px;
+    letter-spacing: -.35px;
+}
+.header .marca {
+    gap: 9px;
+}
+.header .marca::before {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 19px;
+}
+.header > .etiqueta {
+    margin-bottom: 8px;
+    padding: 5px 9px;
+}
+.header > .catalogo-titulo {
+    font-size: clamp(30px, 4.2vw, 48px);
+    letter-spacing: -.8px;
+}
+.header > .catalogo-descripcion {
+    max-width: 560px;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.header::after {
+    right: -140px;
+    bottom: -250px;
+    width: 380px;
+    height: 380px;
+}
+@media (max-width: 760px) {
+    .header {
+        padding: 14px 5% 25px;
+    }
+    .header-principal {
+        margin-bottom: 22px;
+        gap: 12px;
+    }
+    .header > .catalogo-titulo {
+        font-size: clamp(29px, 7vw, 40px);
+    }
+}
+@media (max-width: 520px) {
+    .header .header-principal h2 {
+        font-size: 18px;
+    }
+    .header > .catalogo-descripcion {
+        font-size: 12px;
+    }
+}
