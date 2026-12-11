@@ -24,7 +24,7 @@ if ($autenticado) {
         error_log("No se pudo consultar el contador de mensajes: " . $e->getMessage());
     }
     try {
-        $qAvisos = $conexion->prepare("SELECT COUNT(*) FROM mensajes_visitantes WHERE vendedor_id = ? AND leido = 0");
+        $qAvisos = $conexion->prepare("SELECT COUNT(*) FROM mensajes_visitantes WHERE vendedor_id = ? AND leido = 0 AND contacto IS NOT NULL AND TRIM(contacto) <> ''");
         $qAvisos->execute([(int)$_SESSION["usuario_id"]]);
         $notificacionesNoLeidas = (int)$qAvisos->fetchColumn();
     } catch (Throwable $e) {
