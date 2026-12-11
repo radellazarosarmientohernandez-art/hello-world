@@ -110,7 +110,8 @@ if ($producto && $_SERVER["REQUEST_METHOD"] === "POST") {
         }
     } elseif ($accion === "interes") {
         if (!$autenticado) {
-            header("Location: login.php");
+            $destino = "index.php?id=".(int)$producto["id"]."#interes";
+            header("Location: login.php?return=".rawurlencode($destino));
             exit;
         }
         if ((int)$producto["usuario_id"] === (int)$_SESSION["usuario_id"]) {
@@ -185,7 +186,7 @@ if ($producto) {
   <?php if($autenticado && (int)$producto["usuario_id"] !== (int)$_SESSION["usuario_id"]): ?>
    <?php if($yaInteresado): ?><span class="estado-interes">Ya has indicado interés</span><?php else: ?>
    <form method="post"><input type="hidden" name="csrf_token" value="<?=h($csrf)?>"><input type="hidden" name="accion" value="interes"><button class="boton" type="submit">Me interesa</button></form><?php endif; ?>
-  <?php elseif(!$autenticado): ?><a class="boton" href="login.php">Inicia sesión para indicar interés</a><?php else: ?><span class="estado-interes">Este es tu producto</span><?php endif; ?>
+  <?php elseif(!$autenticado): ?><a class="boton" href="login.php?return=<?=rawurlencode("index.php?id=".(int)$producto["id"]."#interes")?>">Inicia sesión para indicar interés</a><?php else: ?><span class="estado-interes">Este es tu producto</span><?php endif; ?>
   </div>
  </section>
  <section class="panel-interaccion" id="contactar">
