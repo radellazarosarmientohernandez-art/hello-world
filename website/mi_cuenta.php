@@ -304,13 +304,13 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi cuenta - Mi sitio web</title>
+<title>Mi cuenta - Nexo</title>
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body class="cuenta-body">
 <header class="header">
     <div class="header-principal">
-        <h2><a class="marca" href="index.php">¡Bienvenido, <?= h($_SESSION["usuario"]) ?>!</a></h2>
+        <h2><a class="marca" href="index.php"><span class="marca-texto"><span>Nexo</span><small>¡Bienvenido, <?= h($_SESSION["usuario"]) ?>!</small></span></a></h2>
         <nav class="header-usuario">
             <span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?= h(inicialUsuario($_SESSION["usuario"])) ?></span><span><strong><?= h($_SESSION["usuario"]) ?></strong><small><?= $esAdmin ? "Administrador" : "Miembro" ?></small></span></span></span>
             <a class="boton boton-cabecera boton-cabecera-secundario" href="index.php">Ver catálogo</a>
