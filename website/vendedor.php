@@ -72,9 +72,7 @@ if ($autenticado) {
 <h1><?=h($vendedor["nombre_completo"] ?: $vendedor["usuario"])?></h1>
 <p>@<?=h($vendedor["usuario"])?></p>
 <?php if(!empty($vendedor["telefono"])): ?><a class="vendedor-telefono" href="tel:<?=h(preg_replace('/[^0-9+]/','',$vendedor["telefono"]))?>">Teléfono: <?=h($vendedor["telefono"])?></a><?php endif; ?>
-<?php if($autenticado && (int)$_SESSION["usuario_id"] !== (int)$vendedor["id"]): ?>
-<p><a class="boton" href="mensajes.php?para=<?=urlencode($vendedor["usuario"])?>">Enviar mensaje</a></p>
-<?php endif; ?>
+
 </div>
 </section>
 <h2 class="vendedor-productos-titulo">Productos de este vendedor</h2>
