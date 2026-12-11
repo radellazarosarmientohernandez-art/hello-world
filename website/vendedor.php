@@ -47,6 +47,7 @@ if ($autenticado) {
 <nav class="header-usuario">
 <?php if($autenticado): ?>
 <a class="boton boton-cabecera boton-cabecera-secundario" href="mi_cuenta.php">Mi cuenta</a>
+<a class="boton boton-cabecera boton-cabecera-secundario" href="notificaciones.php">Notificaciones</a>
 <a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php">Mensajes<?php if($mensajesNoLeidos>0): ?><span class="contador-notificaciones"><?=$mensajesNoLeidos>99?"99+":$mensajesNoLeidos?></span><?php endif; ?></a>
 <a class="logout" href="cerrar_sesion.php">Cerrar sesión</a>
 <?php else: ?>
