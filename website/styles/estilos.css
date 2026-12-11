@@ -1203,3 +1203,17 @@ strong, b,
         font-size: 30px;
     }
 }
+
+
+/* Acciones del detalle del producto alineadas a la derecha */
+.detalle-cabecera .acciones-contenido {
+    justify-content: flex-end;
+    margin-left: auto;
+}
+@media (max-width: 600px) {
+    .detalle-cabecera .acciones-contenido {
+        width: 100%;
+        justify-content: flex-start;
+        margin-left: 0;
+    }
+}
