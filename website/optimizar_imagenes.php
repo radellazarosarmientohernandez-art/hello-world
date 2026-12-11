@@ -25,6 +25,7 @@ $directorio = __DIR__ . "/uploads/";
 $gdDisponible = extension_loaded("gd");
 
 foreach ($nombres as $nombre) {
+    $info = null;
     $archivo = basename((string)$nombre);
     if ($archivo === "" || $archivo !== (string)$nombre) {
         $omitidas++;
@@ -82,7 +83,7 @@ function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, "UTF-8"); }
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diagnóstico y optimización de imágenes</title>
-<link rel="stylesheet" href="styles/estilos.css">
+<link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body>
 <main class="pagina">
