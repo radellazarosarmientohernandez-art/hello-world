@@ -48,7 +48,7 @@ button, .boton, a { -webkit-tap-highlight-color: transparent; }
     color: #fff;
     background-color: #142f3b;
     background-image:
-        linear-gradient(105deg, rgba(9, 31, 39, .91) 0%, rgba(12, 48, 53, .78) 52%, rgba(13, 57, 58, .40) 100%),
+        linear-gradient(105deg, rgba(9, 31, 39, .58) 0%, rgba(12, 48, 53, .38) 52%, rgba(13, 57, 58, .18) 100%),
         url("../uploads/fondo.jpg");
     background-position: center 48%;
     background-size: cover;
