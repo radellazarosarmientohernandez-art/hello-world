@@ -958,3 +958,14 @@ strong, b,
         padding-top: 13px;
     }
 }
+
+
+/* Perfil público del vendedor */
+.vendedor-panel{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr);gap:25px;align-items:center}
+.vendedor-foto{width:150px;height:150px;object-fit:cover;border-radius:50%;background:#e4eee8}
+.vendedor-foto-vacia{display:grid;place-items:center;color:#fff;background:var(--green);font-size:48px}
+.vendedor-datos h1{margin:8px 0;color:var(--ink);font-family:"Playfair Display",Georgia,serif;font-size:clamp(27px,4vw,38px);font-weight:500}
+.vendedor-datos p{margin:7px 0;color:var(--muted);font-size:13px;line-height:1.7}
+.vendedor-telefono{display:inline-flex;margin-top:9px;padding:9px 12px;color:var(--green-dark);background:var(--mint);border-radius:5px;font-size:13px;text-decoration:none}
+.vendedor-productos-titulo{margin:34px 0 18px;color:var(--ink);font-family:"Playfair Display",Georgia,serif;font-size:27px;font-weight:500}
+@media(max-width:600px){.vendedor-panel{grid-template-columns:1fr;text-align:center}.vendedor-foto{margin:auto}.vendedor-datos .etiqueta{margin:auto}}
