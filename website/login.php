@@ -49,13 +49,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Iniciar sesión - Nexo</title>
+<title>Iniciar sesión - Galantis Shop</title>
 <link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>">
 </head>
 <body class="login-body">
 <section class="login-container">
     <a class="enlace-volver" href="index.php">← Volver al catálogo</a>
-    <h1>Nexo</h1>
+    <h1>Galantis Shop</h1>
+    <p class="marca-autor">Radel Lázaro Sarmiento Hernández</p>
     <p>Inicia sesión para gestionar tus productos.</p>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <form method="POST">
