@@ -20,10 +20,20 @@ if(!$integrado){
  header("Location: ".$destinoCuenta,true,302);exit;
 }
 $yo=(int)$_SESSION["usuario_id"];
+$esAdmin=(($_SESSION["rol"]??"")==="admin");
 if(empty($_SESSION["csrf_token"]))$_SESSION["csrf_token"]=bin2hex(random_bytes(32));
 $error="";$destino=filter_input(INPUT_GET,"para",FILTER_UNSAFE_RAW);$destino=trim((string)$destino);
 if($_SERVER["REQUEST_METHOD"]==="POST"){
  if(!hash_equals($_SESSION["csrf_token"],$_POST["csrf_token"]??"")){http_response_code(403);exit("Formulario caducado.");}
+ if(($_POST["accion"]??"")==="eliminar_mensaje_anonimo"){
+  if(!$esAdmin){http_response_code(403);exit("No tienes permiso para eliminar mensajes anónimos.");}
+  $mensajeId=filter_var($_POST["mensaje_id"]??null,FILTER_VALIDATE_INT);
+  if($mensajeId){
+   $q=$conexion->prepare("DELETE FROM mensajes_visitantes WHERE id=? AND (contacto IS NULL OR TRIM(contacto)='')");
+   $q->execute([$mensajeId]);
+  }
+  header("Location: mi_cuenta.php?tab=mensajes");exit;
+ }
  if(($_POST["accion"]??"")==="marcar_visitante_leido"){
   $mensajeId=filter_var($_POST["mensaje_id"]??null,FILTER_VALIDATE_INT);
   if($mensajeId){$q=$conexion->prepare("UPDATE mensajes_visitantes SET leido=1 WHERE id=? AND vendedor_id=? AND contacto IS NOT NULL AND TRIM(contacto) <> ''");$q->execute([$mensajeId,$yo]);}
@@ -71,8 +81,14 @@ if(($_GET["tab"]??"")==="notificaciones")$_GET["tab"]="personas_interesadas";
 if(!in_array($tab,["conversaciones","personas_interesadas","productos_interes"],true))$tab="conversaciones";
 $mensajesVisitantes=[];$intereses=[];$misIntereses=[];
 try{
- $q=$conexion->prepare("SELECT mv.*,c.titulo FROM mensajes_visitantes mv JOIN contenido c ON c.id=mv.producto_id WHERE mv.vendedor_id=? ORDER BY mv.fecha_envio DESC");
- $q->execute([$yo]);$mensajesVisitantes=$q->fetchAll(PDO::FETCH_ASSOC);
+ if($esAdmin){
+  $q=$conexion->prepare("SELECT mv.*,c.titulo,u.usuario AS vendedor FROM mensajes_visitantes mv JOIN contenido c ON c.id=mv.producto_id LEFT JOIN usuarios u ON u.id=mv.vendedor_id ORDER BY mv.fecha_envio DESC");
+  $q->execute();
+ }else{
+  $q=$conexion->prepare("SELECT mv.*,c.titulo,NULL AS vendedor FROM mensajes_visitantes mv JOIN contenido c ON c.id=mv.producto_id WHERE mv.vendedor_id=? ORDER BY mv.fecha_envio DESC");
+  $q->execute([$yo]);
+ }
+ $mensajesVisitantes=$q->fetchAll(PDO::FETCH_ASSOC);
  $q=$conexion->prepare("SELECT i.id,i.fecha,u.id AS usuario_id,u.usuario,c.titulo,c.id AS producto_id FROM intereses i JOIN usuarios u ON u.id=i.usuario_id JOIN contenido c ON c.id=i.producto_id WHERE i.vendedor_id=? ORDER BY i.fecha DESC");
  $q->execute([$yo]);$intereses=$q->fetchAll(PDO::FETCH_ASSOC);
  $q=$conexion->prepare("SELECT i.id,i.fecha,i.vendedor_id,c.id AS producto_id,c.titulo,c.precio,(SELECT ci.imagen FROM contenido_imagenes ci WHERE ci.contenido_id=c.id ORDER BY ci.id LIMIT 1) AS portada,u.usuario AS vendedor FROM intereses i JOIN contenido c ON c.id=i.producto_id LEFT JOIN usuarios u ON u.id=i.vendedor_id WHERE i.usuario_id=? ORDER BY i.fecha DESC");
@@ -128,9 +144,9 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 <?php if(!$mensajesVisitantes): ?><p class="ayuda-formulario">Todavía no has recibido mensajes de visitantes.</p><?php else: ?>
 <div class="lista-notificaciones"><?php foreach($mensajesVisitantes as $m): ?><article class="notificacion-item">
 <div class="notificacion-meta"><strong><?=h($m["contacto"]?$m["nombre"]:"Anónimo")?></strong><time><?=h($m["fecha_envio"])?></time><?php if(!empty($m["contacto"]) && !(int)$m["leido"]): ?><span class="estado-interes">Nuevo</span><?php endif; ?></div>
-<p><b>Producto:</b> <a href="index.php?id=<?=(int)$m["producto_id"]?>"><?=h($m["titulo"])?></a></p><p><?=nl2br(h($m["mensaje"]))?></p>
+<p><b>Producto:</b> <a href="index.php?id=<?=(int)$m["producto_id"]?>"><?=h($m["titulo"])?></a><?php if($esAdmin && !empty($m["vendedor"])): ?> · <b>Vendedor:</b> <?=h($m["vendedor"])?><?php endif; ?></p><p><?=nl2br(h($m["mensaje"]))?></p>
 <?php if($m["contacto"]): ?><p><b>Contacto para responder:</b> <?php if(filter_var($m["contacto"],FILTER_VALIDATE_EMAIL)): ?><a href="mailto:<?=h($m["contacto"])?>"><?=h($m["contacto"])?></a><?php else: ?><a href="tel:<?=h(preg_replace('/[^0-9+]/','',$m["contacto"]))?>"><?=h($m["contacto"])?></a><?php endif; ?></p><?php else: ?><p class="texto-anonimo">Este visitante no dejó datos de contacto. El mensaje es anónimo y no admite respuesta directa.</p><?php endif; ?>
-<?php if(!empty($m["contacto"]) && !(int)$m["leido"]): ?><form method="post"><input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>"><input type="hidden" name="accion" value="marcar_visitante_leido"><input type="hidden" name="mensaje_id" value="<?=(int)$m["id"]?>"><button class="boton boton-secundario" type="submit">Marcar como leído</button></form><?php endif; ?>
+<?php if(!empty($m["contacto"]) && !(int)$m["leido"]): ?><form method="post"><input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>"><input type="hidden" name="accion" value="marcar_visitante_leido"><input type="hidden" name="mensaje_id" value="<?=(int)$m["id"]?>"><button class="boton boton-secundario" type="submit">Marcar como leído</button></form><?php endif; ?><?php if($esAdmin && empty($m["contacto"])): ?><form method="post" onsubmit="return confirm('¿Eliminar este mensaje anónimo? Esta acción no se puede deshacer.');"><input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>"><input type="hidden" name="accion" value="eliminar_mensaje_anonimo"><input type="hidden" name="mensaje_id" value="<?=(int)$m["id"]?>"><button class="boton boton-peligro" type="submit">Eliminar mensaje anónimo</button></form><?php endif; ?>
 </article><?php endforeach; ?></div><?php endif; ?></section><?php endif; ?>
 
 <div class="panel-formulario mensajes-layout"><aside><h2>Conversaciones</h2>
