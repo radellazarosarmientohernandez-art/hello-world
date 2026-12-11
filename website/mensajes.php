@@ -1,14 +1,14 @@
 <?php
-session_start();require_once "conexion.php";
+if(session_status()!==PHP_SESSION_ACTIVE)session_start();require_once "conexion.php";
 if(!isset($_SESSION["usuario_id"])){header("Location: login.php");exit;}
-function h($v){return htmlspecialchars((string)$v,ENT_QUOTES,"UTF-8");}
-function inicialUsuario($usuario){
+if(!function_exists("h")){function h($v){return htmlspecialchars((string)$v,ENT_QUOTES,"UTF-8");}}
+if(!function_exists("inicialUsuario")){function inicialUsuario($usuario){
  $usuario=(string)$usuario;
  if($usuario==="") return "?";
  $inicial=function_exists("mb_substr")?mb_substr($usuario,0,1,"UTF-8"):substr($usuario,0,1);
  return function_exists("mb_strtoupper")?mb_strtoupper($inicial,"UTF-8"):strtoupper($inicial);
-}
-function longitudTexto($texto){return function_exists("mb_strlen")?mb_strlen($texto,"UTF-8"):strlen($texto);}
+}}
+if(!function_exists("longitudTexto")){function longitudTexto($texto){return function_exists("mb_strlen")?mb_strlen($texto,"UTF-8"):strlen($texto);}}
 $integrado=isset($integrado)&&$integrado===true;
 $yo=(int)$_SESSION["usuario_id"];
 if(empty($_SESSION["csrf_token"]))$_SESSION["csrf_token"]=bin2hex(random_bytes(32));
@@ -79,7 +79,7 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 <a class="pestana-mensajes <?=$tab==="notificaciones"?"activa":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&tab=notificaciones' : 'mensajes.php?tab=notificaciones' ?>">Notificaciones<?php if($notificacionesNoLeidas>0):?><span><?=$notificacionesNoLeidas?></span><?php endif;?></a>
 <a class="pestana-mensajes <?=$tab==="productos_interes"?"activa":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&tab=productos_interes' : 'mensajes.php?tab=productos_interes' ?>">Productos de interés<?php if(count($misIntereses)>0):?><span><?=count($misIntereses)?></span><?php endif;?></a>
 </nav>
-<?php if($tab==="mis_intereses"): ?>
+<?php if($tab==="productos_interes"): ?>
 <section class="panel-formulario panel-notificaciones">
 <h2>Productos que te interesan</h2>
 <p class="ayuda-formulario">Aquí puedes consultar los productos en los que has indicado interés y retirarlo cuando quieras.</p>
@@ -124,7 +124,7 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 <?php foreach($usuariosConChat as $u):?><a class="contacto-mensaje <?=$destId===(int)$u["id"]?"activo":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&conversacion=' : 'mensajes.php?conversacion=' ?><?=(int)$u["id"]?>"><?=h($u["usuario"])?><?php if((int)$u["no_leidos"]>0):?><span class="contador-contacto" aria-label="<?= (int)$u["no_leidos"] ?> mensajes sin leer"><?= (int)$u["no_leidos"]>99?"99+":(int)$u["no_leidos"] ?></span><?php endif;?></a><?php endforeach;?>
 <h3 class="subtitulo-contactos">Otros usuarios</h3>
 <?php if(!$usuariosSinChat):?><p class="ayuda-formulario">No hay otros usuarios disponibles.</p><?php endif;?>
-<?php foreach($usuariosSinChat as $u):?><a class="contacto-mensaje contacto-sin-chat <?=$destId===(int)$u["id"]?"activo":""?>" href="mensajes.php?conversacion=<?=(int)$u["id"]?>"><?=h($u["usuario"])?></a><?php endforeach;?></aside>
+<?php foreach($usuariosSinChat as $u):?><a class="contacto-mensaje contacto-sin-chat <?=$destId===(int)$u["id"]?"activo":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&conversacion=' : 'mensajes.php?conversacion=' ?><?=(int)$u["id"]?>"><?=h($u["usuario"])?></a><?php endforeach;?></aside>
 <section class="conversacion"><?php if($persona):?><div class="cabecera-conversacion"><h2>Conversación con <?=h($persona["usuario"])?></h2><?php if($chat):?><form method="post" onsubmit="return confirm('¿Eliminar todos los mensajes de esta conversación? Esta acción no se puede deshacer.');"><input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>"><input type="hidden" name="accion" value="eliminar_conversacion"><input type="hidden" name="otro_usuario_id" value="<?=(int)$persona["id"]?>"><button class="boton boton-peligro boton-eliminar-chat" type="submit">Eliminar conversación</button></form><?php endif;?></div><div class="lista-mensajes"><?php foreach($chat as $m):?><article class="burbuja-mensaje <?=(int)$m["remitente_id"]===$yo?"propio":""?>"><strong><?=h($m["remitente"])?></strong><p><?=nl2br(h($m["mensaje"]))?></p><small><?=h($m["fecha_envio"])?></small></article><?php endforeach;?></div>
 <form method="post" class="form-enviar-mensaje"><input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>"><input type="hidden" name="destinatario_id" value="<?=(int)$persona["id"]?>"><label for="mensaje">Escribe un mensaje</label><textarea id="mensaje" name="mensaje" rows="4" maxlength="5000" required></textarea><button class="boton" type="submit">Enviar mensaje</button></form>
 <?php else:?><div class="estado-vacio"><h2>Selecciona un usuario</h2><p>Elige un contacto para ver tu conversación o vuelve al catálogo para explorar productos.</p></div><?php endif;?></section></div><?php endif; ?><?php if($integrado): ?></section><?php else: ?></main><footer class="site-footer"><span>&copy; <?= date("Y") ?> Galantis Shop</span><span>Autor: Radel Lázaro Sarmiento Hernández</span></footer></body></html><?php endif; ?>
