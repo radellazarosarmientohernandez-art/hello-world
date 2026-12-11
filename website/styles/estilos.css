@@ -508,8 +508,9 @@ input[type="checkbox"] { width: auto; }
     z-index: 1;
     width: 100%;
     max-width: 460px;
-    max-height: calc(100vh - 50px);
-    overflow-y: auto;
+    max-height: none;
+    overflow: visible;
+    margin: auto;
     padding: 38px 40px;
     background: #fff;
     border: 0;
@@ -1120,5 +1121,85 @@ strong, b,
     .login-body:has(.registro-container) .site-footer {
         justify-content: center;
         text-align: center;
+    }
+}
+
+
+/* Login: tarjeta completa, adaptable y sin scroll interno */
+.login-body:not(:has(.registro-container)) {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 28px 18px 12px;
+}
+.login-body:not(:has(.registro-container)) .login-container {
+    width: min(100%, 460px);
+    margin: auto;
+    padding: clamp(27px, 5vw, 40px);
+}
+.login-body:not(:has(.registro-container)) .login-container .enlace-volver {
+    margin-bottom: 24px;
+}
+.login-body:not(:has(.registro-container)) .login-container > p {
+    margin-bottom: 24px;
+}
+.login-body:not(:has(.registro-container)) .login-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.login-body:not(:has(.registro-container)) .login-container form label {
+    margin: 15px 0 7px;
+    color: #294b48;
+    font-size: 13px;
+    font-weight: 600;
+}
+.login-body:not(:has(.registro-container)) .login-container form input:not([type="hidden"]) {
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 11px 12px;
+    color: var(--ink);
+    background: #f8faf9;
+    border: 1px solid #dce6e0;
+    border-radius: 5px;
+    font: 400 13px "Segoe UI", Arial, sans-serif;
+}
+.login-body:not(:has(.registro-container)) .login-container form input:focus {
+    outline: 2px solid rgba(24,123,104,.18);
+    border-color: var(--green);
+}
+.login-body:not(:has(.registro-container)) .login-container form button {
+    width: 100%;
+    min-height: 47px;
+    margin: 25px 0 0;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.login-body:not(:has(.registro-container)) .login-container .texto-alternativo {
+    margin-top: 22px !important;
+}
+.login-body:not(:has(.registro-container)) .site-footer {
+    position: relative;
+    z-index: 1;
+    width: min(460px, 100%);
+    margin: 0 auto;
+    justify-content: center;
+    color: rgba(255,255,255,.78);
+    border-top-color: rgba(255,255,255,.2);
+    text-align: center;
+}
+@media (max-width: 520px) {
+    .login-body:not(:has(.registro-container)) {
+        padding: 18px 12px 8px;
+        gap: 12px;
+    }
+    .login-body:not(:has(.registro-container)) .login-container {
+        padding: 27px 22px;
+    }
+    .login-body:not(:has(.registro-container)) .login-container h1 {
+        font-size: 30px;
     }
 }
