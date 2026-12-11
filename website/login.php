@@ -56,7 +56,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <section class="login-container">
     <a class="enlace-volver" href="index.php">← Volver al catálogo</a>
     <h1>Mi sitio web</h1>
-    <p>Inicia sesión para gestionar tus contenidos.</p>
+    <p>Inicia sesión para gestionar tus productos.</p>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <form method="POST">
         <input type="hidden" name="csrf_token" value="<?= h($_SESSION["csrf_token"]) ?>">
