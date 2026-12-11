@@ -10,6 +10,15 @@ if(!function_exists("inicialUsuario")){function inicialUsuario($usuario){
 }}
 if(!function_exists("longitudTexto")){function longitudTexto($texto){return function_exists("mb_strlen")?mb_strlen($texto,"UTF-8"):strlen($texto);}}
 $integrado=isset($integrado)&&$integrado===true;
+if(!$integrado){
+ $tabRedireccion=$_GET["tab"]??"conversaciones";
+ if($tabRedireccion==="mis_intereses")$tabRedireccion="productos_interes";
+ if(!in_array($tabRedireccion,["conversaciones","notificaciones","productos_interes"],true))$tabRedireccion="conversaciones";
+ $destinoCuenta="mi_cuenta.php?actividad=1&tab=".rawurlencode($tabRedireccion);
+ if(isset($_GET["conversacion"])&&filter_var($_GET["conversacion"],FILTER_VALIDATE_INT))$destinoCuenta.="&conversacion=".(int)$_GET["conversacion"];
+ if(isset($_GET["para"])&&trim((string)$_GET["para"])!=="")$destinoCuenta.="&para=".rawurlencode(trim((string)$_GET["para"]));
+ header("Location: ".$destinoCuenta,true,302);exit;
+}
 $yo=(int)$_SESSION["usuario_id"];
 if(empty($_SESSION["csrf_token"]))$_SESSION["csrf_token"]=bin2hex(random_bytes(32));
 $error="";$destino=filter_input(INPUT_GET,"para",FILTER_UNSAFE_RAW);$destino=trim((string)$destino);
@@ -74,11 +83,14 @@ $totalAvisos=$mensajesNoLeidos+$notificacionesNoLeidas;
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Actividad - Galantis Shop</title><link rel="stylesheet" href="styles/estilos.css?v=<?= filemtime(__DIR__ . "/styles/estilos.css") ?>"></head><?php if(!$integrado): ?><body class="cuenta-body"><?php endif; ?>
 <?php if(!$integrado): ?><header class="header"><div class="header-principal"><h2><a class="marca" href="index.php"><span class="marca-texto"><span>Galantis Shop</span></span></a></h2><nav class="header-usuario"><span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(inicialUsuario($_SESSION["usuario"]))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?=($_SESSION["rol"]??"")==="admin"?"Administrador":"Miembro"?></small></span></span></span><a class="boton boton-cabecera boton-cabecera-secundario" href="mi_cuenta.php">Mi cuenta</a><a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Notificaciones<?php if($totalAvisos>0):?><span class="contador-notificaciones"><?=$totalAvisos>99?"99+":$totalAvisos?></span><?php endif;?></a><a class="logout" href="cerrar_sesion.php">Cerrar sesión</a></nav></div><span class="etiqueta">Tu actividad</span><h1 class="catalogo-titulo">Notificaciones</h1><p class="catalogo-descripcion">Consulta tus conversaciones, mensajes de visitantes y usuarios interesados en tus productos.</p></header><?php endif; ?>
 <?php if(!$integrado): ?><main class="pagina"><?php else: ?><section class="actividad-cuenta"><?php endif; ?>
+<?php if(!$integrado): ?>
 <nav class="pestanas-mensajes" aria-label="Secciones de notificaciones">
 <a class="pestana-mensajes <?=$tab==="conversaciones"?"activa":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&tab=conversaciones' : 'mensajes.php?tab=conversaciones' ?>">Conversaciones<?php if($mensajesNoLeidos>0):?><span><?=$mensajesNoLeidos?></span><?php endif;?></a>
 <a class="pestana-mensajes <?=$tab==="notificaciones"?"activa":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&tab=notificaciones' : 'mensajes.php?tab=notificaciones' ?>">Notificaciones<?php if($notificacionesNoLeidas>0):?><span><?=$notificacionesNoLeidas?></span><?php endif;?></a>
 <a class="pestana-mensajes <?=$tab==="productos_interes"?"activa":""?>" href="<?= $integrado ? 'mi_cuenta.php?actividad=1&tab=productos_interes' : 'mensajes.php?tab=productos_interes' ?>">Productos de interés<?php if(count($misIntereses)>0):?><span><?=count($misIntereses)?></span><?php endif;?></a>
 </nav>
+<?php if($tab==="productos_interes"): ?>
+<?php endif; ?>
 <?php if($tab==="productos_interes"): ?>
 <section class="panel-formulario panel-notificaciones">
 <h2>Productos que te interesan</h2>
