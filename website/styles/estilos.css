@@ -618,6 +618,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .sesion-identidad .usuario-sesion strong{color:#fff;font-size:12px;font-weight:900;line-height:1.2}
 .sesion-identidad .usuario-sesion small{color:#bfe9d9;font-size:9px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
 .header .boton-mensajes{position:relative;gap:7px}
+.header .boton-cuenta-actividad{position:relative}
+.header .boton-cuenta-actividad .contador-notificaciones{position:absolute;top:-8px;right:-8px;margin:0;min-width:20px;height:20px;padding:0 4px;z-index:2}
 .icono-mensajes{font-size:16px;line-height:1}
 .contador-notificaciones,.contador-contacto{
  display:inline-flex;min-width:20px;height:20px;padding:0 6px;align-items:center;justify-content:center;
