@@ -303,7 +303,8 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
 $tabCuenta = $_GET["tab"] ?? (isset($_GET["actividad"]) ? ($_GET["tab"] ?? "mensajes") : ((isset($_GET["crear"]) || $contenidoEditar) ? "productos" : "perfil"));
 if ($tabCuenta === "conversaciones") $tabCuenta = "mensajes";
 if ($tabCuenta === "mis_intereses") $tabCuenta = "productos_interes";
-if (!in_array($tabCuenta, ["perfil", "productos", "notificaciones", "mensajes", "productos_interes"], true)) $tabCuenta = "perfil";
+if ($tabCuenta === "notificaciones") $tabCuenta = "personas_interesadas";
+if (!in_array($tabCuenta, ["perfil", "productos", "mensajes", "productos_interes", "personas_interesadas"], true)) $tabCuenta = "perfil";
 $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 ?>
 <!DOCTYPE html>
@@ -333,10 +334,10 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
 <main class="pagina cuenta-pagina">
     <nav class="pestanas-mensajes pestanas-cuenta" aria-label="Secciones de Mi cuenta">
         <a class="pestana-mensajes <?= $tabCuenta === "perfil" ? "activa" : "" ?>" href="mi_cuenta.php?tab=perfil">Perfil</a>
-        <a class="pestana-mensajes <?= $tabCuenta === "productos" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos">Productos</a>
-        <a class="pestana-mensajes <?= $tabCuenta === "notificaciones" ? "activa" : "" ?>" href="mi_cuenta.php?tab=notificaciones">Notificaciones</a>
+        <a class="pestana-mensajes <?= $tabCuenta === "productos" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos">Productos Publicados</a>
+        <a class="pestana-mensajes <?= $tabCuenta === "productos_interes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos_interes">Productos de Interés</a>
+        <a class="pestana-mensajes <?= $tabCuenta === "personas_interesadas" ? "activa" : "" ?>" href="mi_cuenta.php?tab=personas_interesadas">Personas Interesadas</a>
         <a class="pestana-mensajes <?= $tabCuenta === "mensajes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=mensajes">Mensajes<?php if ($mensajesNoLeidos > 0): ?><span><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
-        <a class="pestana-mensajes <?= $tabCuenta === "productos_interes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos_interes">Productos de interés</a>
     </nav>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <?php if ($mensaje !== ""): ?><div class="mensaje-exito"><?= h($mensaje) ?></div><?php endif; ?>
