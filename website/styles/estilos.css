@@ -1217,3 +1217,35 @@ strong, b,
         margin-left: 0;
     }
 }
+
+
+/* Comentarios, contacto del vendedor e interés en productos */
+.panel-interaccion{margin:24px 0;padding:24px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px rgba(20,48,39,.045)}
+.panel-interaccion h2{margin:0 0 8px;color:var(--ink);font-size:22px;font-weight:500}
+.panel-interaccion>p{margin:0 0 17px;color:var(--muted);font-size:13px;line-height:1.6}
+.interes-cabecera{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.interes-cabecera p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.estado-interes{display:inline-flex;padding:10px 14px;color:#17624f;background:#e8f5ee;border:1px solid #cce7d8;border-radius:6px;font-size:12px}
+.form-interaccion{display:grid;gap:14px;margin-top:16px}
+.form-interaccion label{display:grid;gap:7px;color:#294b48;font-size:13px;font-weight:600}
+.form-interaccion input,.form-interaccion textarea{width:100%;padding:11px 12px;color:var(--ink);background:#f8faf9;border:1px solid #dce6e0;border-radius:5px;font:400 13px "Segoe UI",Arial,sans-serif}
+.form-interaccion textarea{resize:vertical;line-height:1.55}
+.form-interaccion small{color:var(--muted);font-size:11px;line-height:1.5}
+.form-interaccion .boton{justify-self:start}
+.lista-comentarios{display:grid;gap:12px;margin-top:20px}
+.comentario{padding:15px 0;border-top:1px solid var(--line)}
+.comentario-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--green-dark);font-size:12px}
+.comentario-meta time{color:var(--muted);font-size:10px}
+.comentario p{margin:8px 0 0;color:#40534d;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.comentarios-vacios{margin:20px 0 0!important;padding:14px;background:#f7faf8;border-radius:5px}
+.aviso-exito,.aviso-error{padding:12px 15px;border-radius:6px;font-size:13px}
+.aviso-exito{color:#17624f;background:#e8f5ee;border:1px solid #cce7d8}
+.aviso-error{color:#8b342d;background:#fff0ee;border:1px solid #f0cbc6}
+
+.lista-notificaciones{display:grid;gap:12px;margin-top:16px}
+.notificacion-item{padding:16px;background:#f8faf9;border:1px solid var(--line);border-radius:7px}
+.notificacion-item p{margin:9px 0;color:#40534d;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.notificacion-item a{color:var(--green-dark)}
+.notificacion-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--green-dark);font-size:12px}
+.notificacion-meta time{margin-left:auto;color:var(--muted);font-size:10px}
+.texto-anonimo{color:#7c6750!important;font-size:12px!important}
