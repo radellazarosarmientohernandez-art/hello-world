@@ -139,4 +139,5 @@ try {
    </a></div>
   <?php endforeach; ?></div>
  <?php endif; ?>
+<?php endif; ?>
 </main></body></html>
