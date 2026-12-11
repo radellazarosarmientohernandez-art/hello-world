@@ -74,7 +74,7 @@ try {
  <nav class="migas"><a href="index.php">Todos los productos</a><span>/</span><?=h($producto["titulo"])?></nav>
  <article class="detalle-contenido">
   <div class="detalle-cabecera"><div><span class="etiqueta">Producto #<?= (int)$producto["id"] ?></span>
-   <h1><?=h($producto["titulo"])?></h1><p class="precio-detalle"><?=number_format((float)$producto["precio"],2,",",".")?> </p>
+   <h1><?=h($producto["titulo"])?></h1><p class="precio-detalle">Precio: <?=number_format((float)$producto["precio"],2,",",".")?></p>
    <p class="autor-contenido">Publicado por <?=h($producto["autor"] ?: "Usuario")?></p></div>
    <div class="acciones-contenido"><?php if($autenticado): ?><a class="boton" href="mensajes.php?para=<?=urlencode($producto["autor"] ?? "")?>">Contactar al vendedor</a><?php endif; ?>
    <a class="boton boton-secundario" href="index.php">Volver al catálogo</a></div></div>
