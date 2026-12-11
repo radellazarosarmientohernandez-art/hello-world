@@ -887,7 +887,7 @@ strong, b,
 }
 
 
-/* Identidad del sitio: Nexo */
+/* Identidad del sitio: Galantis Shop */
 .header .marca-texto {
     display: flex;
     flex-direction: column;
@@ -897,16 +897,30 @@ strong, b,
 }
 .header .marca-texto > span {
     color: #fff;
-    font-size: 19px;
+    font-size: 25px;
     font-weight: 600;
-    letter-spacing: -.35px;
+    letter-spacing: -.65px;
+    line-height: 1;
 }
 .header .marca-texto small {
-    color: rgba(226,244,236,.78);
-    font-size: 9px;
+    color: rgba(226,244,236,.82);
+    font-size: 10px;
     font-weight: 400;
-    letter-spacing: .35px;
+    letter-spacing: .15px;
+}
+.login-container .marca-autor {
+    margin: -10px 0 22px;
+    color: #68817b;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: .1px;
 }
 @media (max-width: 760px) {
     .header .marca-texto { align-items: center; }
+}
+
+
+@media (max-width: 760px) {
+    .header .marca-texto > span { font-size: 22px; }
+    .header .marca-texto small { font-size: 9px; }
 }
