@@ -24,6 +24,14 @@ $usuarioId = (int)$_SESSION["usuario_id"];
 $esAdmin = (($_SESSION["rol"] ?? "") === "admin");
 $mensajesNoLeidos = 0;
 $mensajesVisitantesNoLeidos = 0;
+$personasInteresadasCount = 0;
+try {
+    $qPersonasInteresadas = $conexion->prepare("SELECT COUNT(*) FROM intereses WHERE vendedor_id = ?");
+    $qPersonasInteresadas->execute([$usuarioId]);
+    $personasInteresadasCount = (int)$qPersonasInteresadas->fetchColumn();
+} catch (Throwable $e) {
+    error_log("No se pudo consultar el contador de personas interesadas: " . $e->getMessage());
+}
 try {
     $qNoLeidos = $conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id = ? AND leido = 0");
     $qNoLeidos->execute([$usuarioId]);
@@ -345,7 +353,7 @@ $tabActividad = $tabCuenta === "mensajes" ? "conversaciones" : $tabCuenta;
         <a class="pestana-mensajes <?= $tabCuenta === "perfil" ? "activa" : "" ?>" href="mi_cuenta.php?tab=perfil">Perfil</a>
         <a class="pestana-mensajes <?= $tabCuenta === "productos" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos">Productos Publicados</a>
         <a class="pestana-mensajes <?= $tabCuenta === "productos_interes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=productos_interes">Productos de Interés</a>
-        <a class="pestana-mensajes <?= $tabCuenta === "personas_interesadas" ? "activa" : "" ?>" href="mi_cuenta.php?tab=personas_interesadas">Personas Interesadas</a>
+        <a class="pestana-mensajes <?= $tabCuenta === "personas_interesadas" ? "activa" : "" ?>" href="mi_cuenta.php?tab=personas_interesadas">Personas Interesadas<?php if ($personasInteresadasCount > 0): ?><span aria-label="<?= $personasInteresadasCount ?> personas interesadas"><?= $personasInteresadasCount > 99 ? "99+" : $personasInteresadasCount ?></span><?php endif; ?></a>
         <a class="pestana-mensajes <?= $tabCuenta === "mensajes" ? "activa" : "" ?>" href="mi_cuenta.php?tab=mensajes">Mensajes<?php if ($mensajesNoLeidos > 0): ?><span><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
     </nav>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
