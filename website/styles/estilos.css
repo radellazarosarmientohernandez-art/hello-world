@@ -1249,3 +1249,6 @@ strong, b,
 .notificacion-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--green-dark);font-size:12px}
 .notificacion-meta time{margin-left:auto;color:var(--muted);font-size:10px}
 .texto-anonimo{color:#7c6750!important;font-size:12px!important}
+
+/* Listado de notificaciones del vendedor */
+.lista-notificaciones{display:grid;gap:12px;margin-top:16px}.notificacion-item{padding:16px;background:#f8faf9;border:1px solid var(--line);border-radius:7px}.notificacion-item p{margin:9px 0;color:#40534d;font-size:13px;line-height:1.6;overflow-wrap:anywhere}.notificacion-item a{color:var(--green-dark)}.notificacion-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--green-dark);font-size:12px}.notificacion-meta time{margin-left:auto;color:var(--muted);font-size:10px}.texto-anonimo{color:#7c6750!important;font-size:12px!important}
