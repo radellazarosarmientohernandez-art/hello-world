@@ -150,8 +150,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $q = $conexion->prepare("SELECT imagen FROM contenido_imagenes WHERE contenido_id=?");
         $q->execute([$idBorrar]);
         $archivos = $q->fetchAll(PDO::FETCH_COLUMN);
+        $conexion->beginTransaction();
+        $q = $conexion->prepare("DELETE FROM contenido_imagenes WHERE contenido_id=?");
+        $q->execute([$idBorrar]);
         $borrar = $conexion->prepare("DELETE FROM contenido WHERE id=?");
         $borrar->execute([$idBorrar]);
+        $conexion->commit();
         borrarImagenesNoReferenciadas($conexion, $archivos);
         header("Location: mi_cuenta.php?eliminado=1");
         exit;
