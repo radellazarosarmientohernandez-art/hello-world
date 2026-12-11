@@ -326,7 +326,12 @@ $mostrarFormulario = isset($_GET["crear"]) || $contenidoEditar;
 </header>
 
 <main class="pagina cuenta-pagina">
-    <nav class="pestanas-mensajes pestanas-cuenta" aria-label="Secciones de Mi cuenta"><a class="pestana-mensajes <?= empty($_GET["actividad"]) ? "activa" : "" ?>" href="mi_cuenta.php">Mis productos y perfil</a><a class="pestana-mensajes <?= !empty($_GET["actividad"]) ? "activa" : "" ?>" href="mi_cuenta.php?actividad=1&tab=conversaciones">Mensajes y notificaciones</a></nav>
+    <nav class="pestanas-mensajes pestanas-cuenta" aria-label="Administración de Mi cuenta">
+        <a class="pestana-mensajes <?= empty($_GET["actividad"]) ? "activa" : "" ?>" href="mi_cuenta.php">Perfil y productos</a>
+        <a class="pestana-mensajes <?= !empty($_GET["actividad"]) && ($_GET["tab"] ?? "conversaciones") === "conversaciones" ? "activa" : "" ?>" href="mi_cuenta.php?actividad=1&tab=conversaciones">Mensajes<?php if ($mensajesNoLeidos > 0): ?><span><?= $mensajesNoLeidos > 99 ? "99+" : $mensajesNoLeidos ?></span><?php endif; ?></a>
+        <a class="pestana-mensajes <?= !empty($_GET["actividad"]) && ($_GET["tab"] ?? "") === "notificaciones" ? "activa" : "" ?>" href="mi_cuenta.php?actividad=1&tab=notificaciones">Notificaciones</a>
+        <a class="pestana-mensajes <?= !empty($_GET["actividad"]) && in_array(($_GET["tab"] ?? ""), ["productos_interes", "mis_intereses"], true) ? "activa" : "" ?>" href="mi_cuenta.php?actividad=1&tab=productos_interes">Productos de interés</a>
+    </nav>
     <?php if ($error !== ""): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
     <?php if ($mensaje !== ""): ?><div class="mensaje-exito"><?= h($mensaje) ?></div><?php endif; ?>
 
