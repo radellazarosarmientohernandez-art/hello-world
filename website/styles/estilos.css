@@ -701,3 +701,37 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
  .filtros-botones{display:grid;grid-template-columns:1fr 1fr}
  .filtros-catalogo button,.filtros-catalogo .boton{width:100%;padding:0 10px}
 }
+
+
+/* Buscador compacto lateral del catálogo */
+.catalogo-herramientas{position:relative;z-index:5;display:flex;justify-content:flex-start;margin:0 0 24px}
+.busqueda-lateral{position:relative}
+.busqueda-lateral>summary{
+ display:inline-flex;min-height:46px;padding:0 17px;align-items:center;gap:10px;
+ color:var(--green-dark);background:#fff;border:1px solid var(--line);border-radius:7px;
+ box-shadow:0 5px 18px rgba(20,48,39,.06);cursor:pointer;list-style:none;
+ font-size:12px;font-weight:900;letter-spacing:.02em;transition:background .2s,border-color .2s
+}
+.busqueda-lateral>summary::-webkit-details-marker{display:none}
+.busqueda-lateral>summary::marker{content:""}
+.busqueda-lateral>summary:hover,.busqueda-lateral[open]>summary{background:var(--mint);border-color:#a9d7c6}
+.busqueda-lateral>summary svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.busqueda-lateral[open]>summary{border-radius:7px 7px 0 0}
+.busqueda-lateral .panel-filtros{
+ position:absolute;top:calc(100% - 1px);left:0;width:min(430px,calc(100vw - 40px));
+ display:grid;grid-template-columns:1fr;gap:15px;margin:0;padding:18px;
+ background:#fff;border:1px solid #a9d7c6;border-radius:0 9px 9px 9px;
+ box-shadow:0 18px 42px rgba(18,43,55,.16)
+}
+.busqueda-lateral .filtros-busqueda,.busqueda-lateral .filtros-opciones{grid-template-columns:1fr 1fr;gap:12px}
+.busqueda-lateral .filtros-acciones{display:grid;grid-template-columns:1fr;gap:12px;padding-top:13px}
+.busqueda-lateral .filtro-orden{width:100%}
+.busqueda-lateral .filtros-botones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.busqueda-lateral .filtros-botones .boton{width:100%;padding:0 9px;font-size:11px}
+@media(max-width:600px){
+ .catalogo-herramientas{margin-bottom:18px}
+ .busqueda-lateral{width:100%}
+ .busqueda-lateral>summary{width:100%;justify-content:center}
+ .busqueda-lateral .panel-filtros{position:static;width:100%;border-radius:0 0 9px 9px}
+ .busqueda-lateral .filtros-busqueda,.busqueda-lateral .filtros-opciones{grid-template-columns:1fr}
+}
