@@ -62,9 +62,9 @@ SET @col = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=D
 SET @sql = IF(@col=0, 'ALTER TABLE usuarios ADD direccion VARCHAR(255) NULL', 'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
--- 5. Sustituir el rol invitado por miembro y eliminar la cuenta invitado.
-ALTER TABLE usuarios MODIFY rol ENUM('admin','miembro') NOT NULL DEFAULT 'miembro';
+-- 5. Eliminar la cuenta invitado y sustituir el rol antiguo.
 DELETE FROM usuarios WHERE usuario = 'invitado';
+ALTER TABLE usuarios MODIFY rol ENUM('admin','miembro') NOT NULL DEFAULT 'miembro';
 
 -- 6. Añadir propietario a cada contenido. Los contenidos existentes quedan
 -- asignados al administrador para que no pierdan su responsable.
