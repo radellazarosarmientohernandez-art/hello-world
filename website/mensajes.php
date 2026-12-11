@@ -7,6 +7,14 @@ if(empty($_SESSION["csrf_token"]))$_SESSION["csrf_token"]=bin2hex(random_bytes(3
 $error="";$destino=filter_input(INPUT_GET,"para",FILTER_UNSAFE_RAW);$destino=trim((string)$destino);
 if($_SERVER["REQUEST_METHOD"]==="POST"){
  if(!hash_equals($_SESSION["csrf_token"],$_POST["csrf_token"]??"")){http_response_code(403);exit("Formulario caducado.");}
+ if(($_POST["accion"]??"")==="eliminar_conversacion"){
+  $otroId=filter_var($_POST["otro_usuario_id"]??null,FILTER_VALIDATE_INT);
+  if($otroId&&$otroId!==$yo){
+   $q=$conexion->prepare("DELETE FROM mensajes WHERE (remitente_id=? AND destinatario_id=?) OR (remitente_id=? AND destinatario_id=?)");
+   $q->execute([$yo,$otroId,$otroId,$yo]);
+  }
+  header("Location: mensajes.php");exit;
+ }
  $destId=filter_var($_POST["destinatario_id"]??null,FILTER_VALIDATE_INT);$texto=trim($_POST["mensaje"]??"");
  if(!$destId||$destId===$yo||$texto===""||mb_strlen($texto)>5000)$error="Selecciona un destinatario y escribe un mensaje de hasta 5000 caracteres.";
  else{$q=$conexion->prepare("SELECT id FROM usuarios WHERE id=?");$q->execute([$destId]);if(!$q->fetchColumn())$error="El usuario seleccionado no existe.";else{$q=$conexion->prepare("INSERT INTO mensajes(remitente_id,destinatario_id,mensaje) VALUES(?,?,?)");$q->execute([$yo,$destId,$texto]);header("Location: mensajes.php?conversacion=".$destId);exit;}}
@@ -22,14 +30,21 @@ if($destId&&$destId!==$yo){
   $q->execute([$yo,$destId,$destId,$yo]);$chat=$q->fetchAll(PDO::FETCH_ASSOC);
  }
 }
-$contactos=$conexion->prepare("SELECT u.id,u.usuario,MAX(m.fecha_envio) AS ultimo,SUM(CASE WHEN m.destinatario_id=? AND m.leido=0 THEN 1 ELSE 0 END) AS no_leidos FROM usuarios u LEFT JOIN mensajes m ON ((m.remitente_id=u.id AND m.destinatario_id=?) OR (m.destinatario_id=u.id AND m.remitente_id=?)) WHERE u.id<>? GROUP BY u.id ORDER BY ultimo DESC,u.usuario");
+$contactos=$conexion->prepare("SELECT u.id,u.usuario,MAX(m.fecha_envio) AS ultimo,SUM(CASE WHEN m.destinatario_id=? AND m.leido=0 THEN 1 ELSE 0 END) AS no_leidos,COUNT(m.id) AS total_mensajes FROM usuarios u LEFT JOIN mensajes m ON ((m.remitente_id=u.id AND m.destinatario_id=?) OR (m.destinatario_id=u.id AND m.remitente_id=?)) WHERE u.id<>? GROUP BY u.id ORDER BY ultimo DESC,u.usuario");
 $contactos->execute([$yo,$yo,$yo,$yo]);$usuarios=$contactos->fetchAll(PDO::FETCH_ASSOC);
+$usuariosConChat=[];$usuariosSinChat=[];
+foreach($usuarios as $u){if((int)$u["total_mensajes"]>0)$usuariosConChat[]=$u;else $usuariosSinChat[]=$u;}
 $qNoLeidos=$conexion->prepare("SELECT COUNT(*) FROM mensajes WHERE destinatario_id=? AND leido=0");$qNoLeidos->execute([$yo]);$mensajesNoLeidos=(int)$qNoLeidos->fetchColumn();
 ?>
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mensajes - Mi sitio web</title><link rel="stylesheet" href="styles/estilos.css?v=3"></head><body class="cuenta-body">
 <header class="header"><div class="header-principal"><h2><a class="marca" href="index.php">¡Bienvenido, <?=h($_SESSION["usuario"])?>!</a></h2><nav class="header-usuario"><span class="sesion-identidad"><span class="usuario-sesion"><span class="usuario-avatar"><?=h(mb_strtoupper(mb_substr($_SESSION["usuario"],0,1)))?></span><span><strong><?=h($_SESSION["usuario"])?></strong><small><?=($_SESSION["rol"]??"")==="admin"?"Administrador":"Miembro"?></small></span></span></span><a class="boton boton-cabecera boton-cabecera-secundario" href="mi_cuenta.php">Mi cuenta</a><a class="boton boton-cabecera boton-cabecera-secundario boton-mensajes" href="mensajes.php"><span class="icono-mensajes" aria-hidden="true">✉</span> Mensajes<?php if($mensajesNoLeidos>0):?><span class="contador-notificaciones"><?=$mensajesNoLeidos>99?"99+":$mensajesNoLeidos?></span><?php endif;?></a><a class="logout" href="cerrar_sesion.php">Cerrar sesión</a></nav></div><span class="etiqueta">Comunidad</span><h1 class="catalogo-titulo">Mensajes</h1><p class="catalogo-descripcion">Comunícate directamente con otros usuarios.</p></header>
 <main class="pagina"><?php if($error):?><div class="error"><?=h($error)?></div><?php endif;?>
-<div class="panel-formulario mensajes-layout"><aside><h2>Usuarios</h2><?php foreach($usuarios as $u):?><a class="contacto-mensaje <?=$destId===(int)$u["id"]?"activo":""?>" href="mensajes.php?conversacion=<?=(int)$u["id"]?>"><?=h($u["usuario"])?><?php if((int)$u["no_leidos"]>0):?><span class="contador-contacto" aria-label="<?= (int)$u["no_leidos"] ?> mensajes sin leer"><?= (int)$u["no_leidos"]>99?"99+":(int)$u["no_leidos"] ?></span><?php endif;?></a><?php endforeach;?></aside>
-<section class="conversacion"><?php if($persona):?><h2>Conversación con <?=h($persona["usuario"])?></h2><div class="lista-mensajes"><?php foreach($chat as $m):?><article class="burbuja-mensaje <?=(int)$m["remitente_id"]===$yo?"propio":""?>"><strong><?=h($m["remitente"])?></strong><p><?=nl2br(h($m["mensaje"]))?></p><small><?=h($m["fecha_envio"])?></small></article><?php endforeach;?></div>
+<div class="panel-formulario mensajes-layout"><aside><h2>Conversaciones</h2>
+<?php if(!$usuariosConChat):?><p class="ayuda-formulario">Todavía no tienes conversaciones.</p><?php endif;?>
+<?php foreach($usuariosConChat as $u):?><a class="contacto-mensaje <?=$destId===(int)$u["id"]?"activo":""?>" href="mensajes.php?conversacion=<?=(int)$u["id"]?>"><?=h($u["usuario"])?><?php if((int)$u["no_leidos"]>0):?><span class="contador-contacto" aria-label="<?= (int)$u["no_leidos"] ?> mensajes sin leer"><?= (int)$u["no_leidos"]>99?"99+":(int)$u["no_leidos"] ?></span><?php endif;?></a><?php endforeach;?>
+<h3 class="subtitulo-contactos">Otros usuarios</h3>
+<?php if(!$usuariosSinChat):?><p class="ayuda-formulario">No hay otros usuarios disponibles.</p><?php endif;?>
+<?php foreach($usuariosSinChat as $u):?><a class="contacto-mensaje contacto-sin-chat <?=$destId===(int)$u["id"]?"activo":""?>" href="mensajes.php?conversacion=<?=(int)$u["id"]?>"><?=h($u["usuario"])?><span class="indicador-sin-chat">Nuevo chat</span></a><?php endforeach;?></aside>
+<section class="conversacion"><?php if($persona):?><div class="cabecera-conversacion"><h2>Conversación con <?=h($persona["usuario"])?></h2><?php if($chat):?><form method="post" onsubmit="return confirm('¿Eliminar todos los mensajes de esta conversación? Esta acción no se puede deshacer.');"><input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>"><input type="hidden" name="accion" value="eliminar_conversacion"><input type="hidden" name="otro_usuario_id" value="<?=(int)$persona["id"]?>"><button class="boton boton-peligro boton-eliminar-chat" type="submit">Eliminar conversación</button></form><?php endif;?></div><div class="lista-mensajes"><?php foreach($chat as $m):?><article class="burbuja-mensaje <?=(int)$m["remitente_id"]===$yo?"propio":""?>"><strong><?=h($m["remitente"])?></strong><p><?=nl2br(h($m["mensaje"]))?></p><small><?=h($m["fecha_envio"])?></small></article><?php endforeach;?></div>
 <form method="post" class="form-enviar-mensaje"><input type="hidden" name="csrf_token" value="<?=h($_SESSION["csrf_token"])?>"><input type="hidden" name="destinatario_id" value="<?=(int)$persona["id"]?>"><label for="mensaje">Escribe un mensaje</label><textarea id="mensaje" name="mensaje" rows="4" maxlength="5000" required></textarea><button class="boton" type="submit">Enviar mensaje</button></form>
 <?php else:?><div class="estado-vacio"><h2>Selecciona un usuario</h2><p>Elige un contacto para ver la conversación o abre el perfil de un producto y pulsa Contactar al vendedor.</p></div><?php endif;?></section></div></main></body></html>
